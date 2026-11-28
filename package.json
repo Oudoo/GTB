@@ -32,6 +32,7 @@
     "db:seed": "tsx --conditions=react-server --env-file-if-exists=.env prisma/seed.ts",
     "db:reset-demo": "tsx --conditions=react-server --env-file-if-exists=.env scripts/db-reset-demo.ts",
     "db:local": "bash scripts/dev-postgres.sh",
+    "db:provision": "tsx --env-file-if-exists=.env scripts/db-provision.ts",
     "setup:env": "node scripts/setup-env.mjs",
     "openapi:generate": "tsx scripts/openapi-generate.ts",
     "openapi:check": "tsx scripts/openapi-generate.ts --check",

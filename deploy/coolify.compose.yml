@@ -1,0 +1,105 @@
+# Hosted SANDBOX demo of the Al Qarib GTB MVP, for Coolify (build pack "Docker Compose",
+# base directory /deploy) and for any plain `docker compose`.
+#
+#   db      PostgreSQL 16, reachable only inside this stack
+#   app     web application; on start it provisions roles, migrates and seeds the synthetic demo
+#   worker  posts approved payments, runs jobs, deliveries and maintenance
+#
+# Synthetic people and money, simulated core and rails: nothing here talks to a bank.
+# No port is published. The reverse proxy in front (Coolify's Traefik) terminates HTTPS and
+# forwards to app:3000; HTTPS is required for sign-in cookies and for installing the app.
+#
+# Variables (set them in Coolify, never in this file):
+#   APP_BASE_URL            public https address, e.g. https://gtb-demo.example.com
+#   DB_SUPERUSER_PASSWORD   password of the database superuser (only `app` start-up uses it)
+#   DB_OWNER_PASSWORD       password of the schema owner role (migrations)
+#   DB_APP_PASSWORD         password of the least-privilege runtime role (app, worker)
+#   AUTH_SECRET             at least 32 random characters
+#   DATA_ENCRYPTION_KEY     32 random bytes, base64
+#   DEMO_PASSWORD           shared password of the synthetic demo people (12+ characters)
+#   DEMO_RESET_TOKEN        optional; change its value and redeploy to rebuild the demo data once
+# The three database passwords go into connection URLs: use letters and digits only.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD}
+    volumes:
+      - gtb-demo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        BUILD_ID: ${SOURCE_COMMIT:-}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_MODE: sandbox
+      CORE_ADAPTER: simulated
+      BANK_TIMEZONE: Africa/Tripoli
+      LOG_LEVEL: info
+      APP_BASE_URL: ${APP_BASE_URL}
+      DATABASE_URL: postgresql://alqarib_app:${DB_APP_PASSWORD}@db:5432/alqarib_demo
+      MIGRATION_DATABASE_URL: postgresql://alqarib_owner:${DB_OWNER_PASSWORD}@db:5432/alqarib_demo
+      POSTGRES_ADMIN_URL: postgresql://postgres:${DB_SUPERUSER_PASSWORD}@db:5432/postgres
+      AUTH_SECRET: ${AUTH_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      SEED_DEMO_ENABLED: "true"
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+      DEMO_RESET_TOKEN: ${DEMO_RESET_TOKEN:-}
+      STORAGE_PATH: /data/storage
+    expose:
+      - "3000"
+    volumes:
+      - gtb-demo-storage:/data/storage
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+  worker:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        BUILD_ID: ${SOURCE_COMMIT:-}
+    command: ["node", "dist/worker/index.mjs"]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    # The worker gets the runtime role only: no superuser and no schema-owner connection.
+    environment:
+      APP_MODE: sandbox
+      CORE_ADAPTER: simulated
+      BANK_TIMEZONE: Africa/Tripoli
+      LOG_LEVEL: info
+      APP_BASE_URL: ${APP_BASE_URL}
+      DATABASE_URL: postgresql://alqarib_app:${DB_APP_PASSWORD}@db:5432/alqarib_demo
+      AUTH_SECRET: ${AUTH_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      STORAGE_PATH: /data/storage
+    volumes:
+      - gtb-demo-storage:/data/storage
+    healthcheck:
+      test: ["CMD", "node", "scripts/worker-healthcheck.mjs"]
+      interval: 15s
+      timeout: 6s
+      retries: 8
+      start_period: 30s
+
+volumes:
+  gtb-demo-db:
+  gtb-demo-storage:
