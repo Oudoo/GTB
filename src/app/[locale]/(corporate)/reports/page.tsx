@@ -60,7 +60,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ locale
           <CardHeader title={t("reports.listTitle")} />
           {!reports.ok ? (
             <div className="p-4">
-              <LoadError code={reports.code} />
+              <LoadError code={reports.code} reference={reports.reference} />
             </div>
           ) : (
             <div data-testid="report-list">

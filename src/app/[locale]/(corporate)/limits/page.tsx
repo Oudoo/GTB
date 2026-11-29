@@ -9,7 +9,7 @@ export default async function LimitsPage({ params }: { params: Promise<{ locale:
   const t = await getTranslations({ locale });
   if (!can(ctx, "limits.read")) return <Forbidden />;
   const usage = await load(() => getLimitsUsage(deps, ctx));
-  if (!usage.ok) return <LoadError code={usage.code} />;
+  if (!usage.ok) return <LoadError code={usage.code} reference={usage.reference} />;
 
   const scope = (row: UsageRow) => {
     if (row.level === "USER") return t("types.limitLevelUpper.USER");

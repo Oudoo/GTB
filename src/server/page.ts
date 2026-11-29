@@ -51,7 +51,7 @@ export function can(ctx: AuthContext, permission: Permission): boolean {
   return ctx.permissions.has(permission);
 }
 
-export type Loaded<T> = { ok: true; data: T } | { ok: false; code: ErrorCode; status: number };
+export type Loaded<T> = { ok: true; data: T } | { ok: false; code: ErrorCode; status: number; reference: string };
 
 /**
  * Run a query service and turn a domain error into a renderable state. A failed read is shown
@@ -63,7 +63,9 @@ export async function load<T>(fn: () => Promise<T>): Promise<Loaded<T>> {
   } catch (error) {
     // Next.js control-flow signals (redirect/notFound) must pass through untouched.
     if (error && typeof error === "object" && "digest" in error && !isDomainError(error)) throw error;
-    const domain = toDomainError(error, "page");
-    return { ok: false, code: domain.code, status: domain.status };
+    // A support reference the person can quote; the log entry of an unexpected failure has it.
+    const reference = resolveCorrelationId(null);
+    const domain = toDomainError(error, "page", { correlationId: reference });
+    return { ok: false, code: domain.code, status: domain.status, reference };
   }
 }

@@ -6,7 +6,7 @@ import { Callout, Card, EmptyState } from "@/components/ui/primitives";
  * A failed read is always shown as a failure. It is never rendered as an empty list or as a
  * zero balance (document 05).
  */
-export async function LoadError({ code }: { code: ErrorCode }) {
+export async function LoadError({ code, reference }: { code: ErrorCode; reference?: string | undefined }) {
   const t = await getTranslations();
   const key = `errors.${code}` as Parameters<typeof t>[0];
   if (code === "RESOURCE_NOT_FOUND") {
@@ -20,6 +20,12 @@ export async function LoadError({ code }: { code: ErrorCode }) {
   return (
     <Callout tone={code === "ADAPTER_UNAVAILABLE" ? "warning" : "danger"} role="alert" title={t("common.states.errorTitle")} testId="load-error">
       <p data-code={code}>{t.has(key) ? t(key) : t("common.states.errorBody")}</p>
+      {reference ? (
+        // The same reference is in the server log entry for this failure.
+        <p className="mt-1 text-sm" data-testid="support-reference">
+          {t("common.labels.correlation")}: <bdi dir="ltr" className="font-mono">{reference}</bdi>
+        </p>
+      ) : null}
     </Callout>
   );
 }

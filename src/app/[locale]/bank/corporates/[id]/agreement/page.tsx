@@ -21,7 +21,7 @@ export default async function BankAgreementPage({
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.corporates.read")) return <Forbidden />;
   const result = await load(() => getBankAgreementOverview(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const overview = result.data;
   const justProposed = (await searchParams).proposed === "1";
 
@@ -117,7 +117,8 @@ export default async function BankAgreementPage({
                       until: formatDateTime(effective.effectiveUntil, locale, deps.timeZone),
                     }),
                   },
-                  { label: t("bank.agreement.proposedBy", { name: effective.proposedBy }), value: effective.approvedBy ? t("bank.agreement.approvedBy", { name: effective.approvedBy }) : "—" },
+                  { label: t("common.labels.createdBy"), value: <bdi>{effective.proposedBy}</bdi> },
+                  { label: t("bank.agreement.approver"), value: effective.approvedBy ? <bdi>{effective.approvedBy}</bdi> : "—" },
                   { label: t("corp.approvals.detail.digest"), value: <Code className="text-xs">{effective.termsHash}</Code> },
                 ]}
               />

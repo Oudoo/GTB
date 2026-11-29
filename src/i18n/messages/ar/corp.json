@@ -259,7 +259,10 @@
     "rowCap": "عدد الصفوف في الدفعة: {count}",
     "depositPolicy": "ضوابط الإيداع في الفروع",
     "managerThreshold": "يلزم اعتماد مدير الفرع فوق",
-    "perDepositCap": "الحد الأقصى للإيداع الواحد"
+    "perDepositCap": "الحد الأقصى للإيداع الواحد",
+    "linkedAccounts": "الحسابات المرتبطة",
+    "cashReview": "مراجعة الإيداعات النقدية ابتداءً من",
+    "apiPlan": "خطة الواجهة البرمجية (تجريبية): {perMinute} طلبًا في الدقيقة، {perDay} في اليوم"
   },
   "limits": {
     "title": "الحدود والاستخدام",
@@ -293,7 +296,29 @@
     "limitBasis": "أساس الحد",
     "sourcePages": "صفحات الدليل {pages}",
     "subsetNote": "يُقدَّم في هذا الإصدار الجزء المسمّى فقط.",
-    "deferredNote": "مخطط لإصدار لاحق. لا توجد شاشة عاملة له بعد."
+    "deferredNote": "مخطط لإصدار لاحق. لا توجد شاشة عاملة له بعد.",
+    "basis": {
+      "amount": "المبلغ",
+      "amountItems": "المبلغ وعدد العمليات",
+      "amountPerCurrency": "المبلغ لكل عملة",
+      "batchTotalItems": "إجمالي الدفعة وعدد البنود",
+      "amountPerDeposit": "مبلغ كل إيداع",
+      "items": "عدد البنود",
+      "amountHeld": "المبلغ المحجوز",
+      "exposure": "حجم التعرض",
+      "creditLimit": "الحد الائتماني",
+      "calls": "عدد الطلبات",
+      "none": "لا ينطبق"
+    },
+    "railNames": {
+      "swift": "سويفت (SWIFT)",
+      "internal": "تحويل داخلي",
+      "branch": "الفرع",
+      "card": "البطاقة",
+      "cardNetwork": "شبكة البطاقات",
+      "api": "الواجهة البرمجية (API)",
+      "file": "تبادل الملفات"
+    }
   },
   "more": {
     "title": "المزيد",

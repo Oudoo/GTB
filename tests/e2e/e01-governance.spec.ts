@@ -76,6 +76,12 @@ test("E-01 bank governance: propose, self-approval denied, a different admin act
   await checker.locator('a[href*="/bank/agreement-versions/"]').click();
   await expect(checker.getByTestId("terms-diff")).toBeVisible();
   await expect(checker.getByTestId("terms-view")).toBeVisible();
+  // Every term under review reads in words in the page's language; none falls back to its
+  // stored path (pre-handoff sweep, IMP-12). The path stays on the row for tracing.
+  // A first revision lists every term; a later one only what changed (possibly nothing).
+  const terms = checker.locator('[data-testid="terms-diff"] [data-path]');
+  if ((await checker.getByTestId("first-revision-terms").count()) > 0) expect(await terms.count()).toBeGreaterThan(20);
+  await expect(checker.locator('[data-testid="terms-diff"] [data-path] > code')).toHaveCount(0);
   await checker.getByTestId("open-approval").click();
   await checker.getByTestId("approve").click();
   await expect(checker.getByTestId("decision-closed")).toBeVisible();

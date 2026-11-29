@@ -390,7 +390,7 @@ export async function postDeposit(deps: Deps, depositId: string): Promise<PostOu
     deps.db.bank.findUniqueOrThrow({ where: { id: deposit.bankId }, select: { code: true } }),
     deps.db.customer.findUniqueOrThrow({ where: { id: deposit.customerId }, select: { code: true } }),
   ]);
-  const base = { executionReference: deposit.executionReference, currency: deposit.currency, narrative: `Deposit ${deposit.intakeReference} ${customer.code}`, creditAccountRef: account.coreAccountRef, amountMinor: deposit.amountMinor };
+  const base = { executionReference: deposit.executionReference, currency: deposit.currency, narrative: `${deposit.intakeReference} ${customer.code}`, creditAccountRef: account.coreAccountRef, amountMinor: deposit.amountMinor };
   let result;
   try {
     result = await deps.core.execute(

@@ -26,10 +26,19 @@ export default async function OperationsPage({
   const parsed = executionQuerySchema.safeParse(single);
   const query = parsed.success ? parsed.data : {};
   const result = await load(() => listExecutions(deps, ctx, { ...query, limit: 50 }));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const { items, counts, nextCursor } = result.data;
   const category = query.category ?? "ATTENTION";
   const now = new Date();
+  const failureText = (code: string) => {
+    const full = `types.failure.${code}` as Parameters<typeof t>[0];
+    return t.has(full) ? t(full) : t("types.failure.OTHER");
+  };
+  const inquiryText = (result: string | null) => {
+    if (!result) return "—";
+    const full = `ops.queue.inquiryResult.${result}` as Parameters<typeof t>[0];
+    return t.has(full) ? t(full) : result;
+  };
 
   const columns: Column<ExecutionView>[] = [
     {
@@ -59,7 +68,11 @@ export default async function OperationsPage({
       cell: (row) => (
         <span data-state={row.state} data-category={row.category}>
           <Badge tone={TONE[row.category]}>{t(`ops.state.${row.state}`)}</Badge>
-          {row.failureCode ? <Code className="ms-2 text-xs">{row.failureCode}</Code> : null}
+          {row.failureCode ? (
+            <span className="mt-1 block text-xs text-muted" data-failure={row.failureCode}>
+              {failureText(row.failureCode)}
+            </span>
+          ) : null}
         </span>
       ),
     },
@@ -69,7 +82,7 @@ export default async function OperationsPage({
       cell: (row) =>
         row.lastInquiryAt ? (
           <>
-            {ageText(row.lastInquiryAt, now, locale)} · <Code className="text-xs">{row.lastInquiryResult}</Code>
+            {ageText(row.lastInquiryAt, now, locale)} · {inquiryText(row.lastInquiryResult)}
           </>
         ) : (
           <span className="text-muted">{t("ops.queue.never")}</span>

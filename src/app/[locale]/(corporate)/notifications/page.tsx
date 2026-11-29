@@ -37,7 +37,7 @@ export default async function NotificationsPage({ params, searchParams }: { para
         <Card>
           {!result.ok ? (
             <div className="p-4">
-              <LoadError code={result.code} />
+              <LoadError code={result.code} reference={result.reference} />
             </div>
           ) : result.data.items.length === 0 ? (
             <EmptyState title={t("alerts.empty")} />

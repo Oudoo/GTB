@@ -54,7 +54,7 @@ export async function AuditTrail({ page, basePath, searchParams }: { page: Works
   // An unusable filter is ignored rather than widening or failing the page.
   const query: AuditQuery = parsed.success ? parsed.data : {};
   const result = await load(() => listAuditEvents(deps, ctx, { ...query, limit: 50 }));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const { items, nextCursor } = result.data;
 
   const label = (prefix: string, key: string) => {
@@ -62,6 +62,20 @@ export async function AuditTrail({ page, basePath, searchParams }: { page: Works
     return t.has(full) ? t(full) : null;
   };
   const actionText = (action: string) => label("actions", action) ?? action;
+  /** A recorded code in words when the catalogue has a label for it; otherwise the code itself. */
+  const known = (key: string) => (t.has(key as Parameters<typeof t>[0]) ? t(key as Parameters<typeof t>[0]) : null);
+  const STATE_GROUP: Record<string, string> = { payment: "payment", batch: "batch", deposit: "deposit", agreementVersion: "agreementVersion", agreement: "agreement", membership: "membership", userChange: "membership", report: "report" };
+  const valueText = (event: AuditEventView, key: string, value: string): string | null => {
+    const field = key.split(".").at(-1) ?? key;
+    if (field === "transactionType") return known(`types.transactionType.${value}`);
+    if (field === "rail") return known(`types.rail.${value}`);
+    if (field === "provenance") return known(`types.provenance.${value}`);
+    if (field === "klass") return known(`types.approvalClass.${value}`);
+    if (field === "roles") return value.split(", ").map((role) => known(`admin.roles.${role}`) ?? role).join(", ");
+    const group = STATE_GROUP[event.target.type];
+    if (group && (field === "state" || field === "status" || field === "before" || field === "after")) return known(`status.${group}.${value}`);
+    return null;
+  };
   const actorText = (event: AuditEventView) => {
     if (event.actor.kind === "SERVICE") return label("service", event.actor.name ?? "") ?? t("audit.actor.SERVICE");
     if (event.actor.kind === "BANK") return t("audit.actor.BANK");
@@ -114,7 +128,7 @@ export async function AuditTrail({ page, basePath, searchParams }: { page: Works
         flatten(event.changes, "", pairs);
         if (pairs.length === 0 && !event.reason) return <span className="text-muted">—</span>;
         return (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-start text-sm">
+          <dl className="grid grid-cols-[fit-content(45%)_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-start text-sm">
             {event.reason ? (
               <>
                 <dt className="text-muted">{t("common.labels.reason")}</dt>
@@ -125,7 +139,15 @@ export async function AuditTrail({ page, basePath, searchParams }: { page: Works
               <div key={key} className="contents">
                 <dt className="text-muted">{label("fields", key) ?? <Code className="text-xs">{key}</Code>}</dt>
                 <dd className="min-w-0 break-words" data-field={key}>
-                  {MINOR_KEY.test(key) && DIGITS.test(value) && key !== "perItemMinor" ? <Money value={{ currency: "LYD", minor: value }} /> : <Code className="text-xs">{value}</Code>}
+                  {MINOR_KEY.test(key) && DIGITS.test(value) && key !== "perItemMinor" ? (
+                    <Money value={{ currency: "LYD", minor: value }} />
+                  ) : value === "[REDACTED]" ? (
+                    <span className="text-muted">{t("audit.values.redacted")}</span>
+                  ) : value === "true" || value === "false" ? (
+                    t(`audit.values.${value}`)
+                  ) : (
+                    (valueText(event, key, value) ?? <Code className="text-xs">{value}</Code>)
+                  )}
                 </dd>
               </div>
             ))}

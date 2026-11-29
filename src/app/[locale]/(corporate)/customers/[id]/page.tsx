@@ -14,7 +14,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ local
   const t = await getTranslations({ locale });
   if (!can(ctx, "customers.read")) return <Forbidden />;
   const result = await load(() => getCustomer(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const customer = result.data;
   const mayInvoice = can(ctx, "invoices.manage");
   // Posted deposits of this customer that still have something to allocate.

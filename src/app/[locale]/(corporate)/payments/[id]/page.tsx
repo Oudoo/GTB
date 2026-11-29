@@ -22,7 +22,7 @@ export default async function PaymentDetailPage({
   const t = await getTranslations({ locale });
   if (!can(ctx, "payments.read")) return <Forbidden />;
   const result = await load(() => getPayment(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const payment = result.data;
   const approval = payment.approval;
   const remaining = approval ? Math.max(0, approval.requiredApprovals - approval.approvalsCount) : 0;

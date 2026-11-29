@@ -12,7 +12,7 @@ export default async function AgreementPage({ params }: { params: Promise<{ loca
   const t = await getTranslations({ locale });
   if (!can(ctx, "agreement.read")) return <Forbidden />;
   const result = await load(() => getCorporateAgreement(deps, ctx));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const overview = result.data;
   const effective = overview.versions.find((version) => version.id === overview.effectiveVersionId) ?? null;
 

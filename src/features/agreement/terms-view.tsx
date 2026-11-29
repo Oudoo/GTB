@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { AgreementTerms } from "@/contracts/agreement";
 import { getModule } from "@/contracts/modules";
 import { Badge, Callout, Code, Money } from "@/components/ui/primitives";
+import { accountLabel as nameAndNumber } from "@/lib/format";
 
 type AccountInfo = { id: string; name: string; nameAr: string; maskedNumber: string };
 type Evidence = { signerReference?: string; evidenceReference?: string; acceptedAt?: string; simulated?: boolean };
@@ -15,7 +16,7 @@ export async function TermsView({ terms, accounts, evidence }: { terms: Agreemen
   const locale = await getLocale();
   const accountLabel = (id: string) => {
     const account = accounts.find((entry) => entry.id === id);
-    return account ? `${locale === "ar" ? account.nameAr : account.name} (${account.maskedNumber})` : id;
+    return account ? nameAndNumber(locale === "ar" ? account.nameAr : account.name, account.maskedNumber) : id;
   };
   const lyd = (minor: string) => ({ currency: "LYD", minor });
   const signers = Array.isArray(evidence) ? (evidence as Evidence[]) : [];
@@ -35,6 +36,21 @@ export async function TermsView({ terms, accounts, evidence }: { terms: Agreemen
           </ul>
         </section>
       ) : null}
+
+      <section aria-labelledby="linked-accounts-title">
+        <h3 id="linked-accounts-title" className="mb-2 font-semibold">{t("corp.agreement.linkedAccounts")}</h3>
+        <p className="text-sm">
+          <span className="text-muted">{t("corp.agreement.segment")}: </span>
+          {t(`types.segment.${terms.segment}`)}
+        </p>
+        <ul className="mt-1 flex flex-col gap-0.5 text-sm">
+          {terms.linkedAccounts.map((id) => (
+            <li key={id}>
+              <bdi>{accountLabel(id)}</bdi>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="corporate-limits-title">
         <h3 id="corporate-limits-title" className="mb-2 font-semibold">{t("corp.agreement.corporateLimits")}</h3>
@@ -134,10 +150,13 @@ export async function TermsView({ terms, accounts, evidence }: { terms: Agreemen
           <h3 id="deposit-policy-title" className="mb-2 font-semibold">{t("corp.agreement.depositPolicy")}</h3>
           <p className="text-sm">
             {t("corp.agreement.managerThreshold")} <Money value={lyd(terms.depositPolicy.managerThresholdMinor)} /> ·{" "}
-            {t("corp.agreement.perDepositCap")} <Money value={lyd(terms.depositPolicy.perDepositCapMinor)} />
+            {t("corp.agreement.perDepositCap")} <Money value={lyd(terms.depositPolicy.perDepositCapMinor)} /> ·{" "}
+            {t("corp.agreement.cashReview")} <Money value={lyd(terms.depositPolicy.cashReviewThresholdMinor)} />
           </p>
         </section>
       ) : null}
+
+      {terms.apiPlan ? <p className="text-sm text-muted">{t("corp.agreement.apiPlan", { perMinute: terms.apiPlan.perMinute, perDay: terms.apiPlan.perDay })}</p> : null}
     </div>
   );
 }

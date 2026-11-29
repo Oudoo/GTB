@@ -14,7 +14,7 @@ export default async function SimulatorPage({ params }: { params: Promise<{ loca
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.simulator.control")) return <Forbidden />;
   const result = await load(() => getSimulatorState(deps, ctx));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const state = result.data;
   const cheques = await load(() => listPendingCheques(deps, ctx));
 

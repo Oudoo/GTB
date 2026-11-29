@@ -88,7 +88,7 @@ export default async function PaymentsPage({ params, searchParams }: { params: P
         </form>
         {!payments.ok ? (
           <div className="p-4">
-            <LoadError code={payments.code} />
+            <LoadError code={payments.code} reference={payments.reference} />
           </div>
         ) : (
           <>

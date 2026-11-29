@@ -14,7 +14,7 @@ export default async function BranchDepositPage({ params }: { params: Promise<{ 
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.deposits.read")) return <Forbidden />;
   const result = await load(() => getDeposit(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const deposit = result.data;
   const approval = deposit.approval;
   const backHref = can(ctx, "bank.teller.capture") ? "/bank/teller" : "/bank/branch-approvals";

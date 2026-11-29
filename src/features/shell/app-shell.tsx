@@ -7,6 +7,7 @@ import type { WorkspacePage } from "@/server/page";
 import { load } from "@/server/page";
 import { InstallAction } from "@/pwa/install-action";
 import { LocaleSwitch, MobileDrawer, MobileTabBar, SidebarNav, SignOutButton, type ShellNavItem } from "./client/shell-client";
+import { DocumentTitle } from "./client/document-title";
 import { SessionGuard } from "./client/session-guard";
 import { BANK_NAV, CORPORATE_NAV, visibleNav } from "./nav";
 
@@ -108,6 +109,7 @@ export async function AppShell({ page, children }: { page: WorkspacePage; childr
         </div>
       </header>
 
+      <DocumentTitle brand={t("common.brand.name")} />
       <SessionGuard membershipId={ctx.membershipId ?? ""}>
         <main id="main" tabIndex={-1} className={`mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6 lg:py-7 ${bank ? "pb-10" : "mb-safe-nav lg:mb-0"}`}>
           {children}

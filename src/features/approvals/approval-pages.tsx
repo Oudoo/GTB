@@ -30,7 +30,7 @@ export async function ApprovalsQueue({ page, basePath, title, description }: { p
     load(() => listApprovals(deps, ctx, { state: "PENDING", limit: 100 })),
     load(() => listApprovals(deps, ctx, { state: "DECIDED", limit: 10 })),
   ]);
-  if (!pending.ok) return <LoadError code={pending.code} />;
+  if (!pending.ok) return <LoadError code={pending.code} reference={pending.reference} />;
   const now = deps.clock.now();
 
   const columns: Column<ApprovalView>[] = [
@@ -115,7 +115,7 @@ export async function ApprovalReview({ page, basePath, approvalId, extra }: { pa
   const { deps, ctx, locale } = page;
   const t = await getTranslations({ locale });
   const result = await load(() => getApproval(deps, ctx, approvalId));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const approval = result.data;
   const summary = (approval.summary ?? {}) as { kind?: string };
   const href = targetHref(approval, basePath);

@@ -33,7 +33,7 @@ export default async function TellerPage({ params }: { params: Promise<{ locale:
       />
       <div className="flex flex-col gap-4">
         <Card>
-          <div className="p-4 sm:p-5">{corporates.ok ? <TellerCaptureForm corporates={corporates.data} branchId={ctx.branchId} locale={locale} /> : <LoadError code={corporates.code} />}</div>
+          <div className="p-4 sm:p-5">{corporates.ok ? <TellerCaptureForm corporates={corporates.data} branchId={ctx.branchId} locale={locale} /> : <LoadError code={corporates.code} reference={corporates.reference} />}</div>
         </Card>
         <Card>
           <CardHeader title={t("teller.recent")} />
@@ -43,7 +43,7 @@ export default async function TellerPage({ params }: { params: Promise<{ locale:
             </div>
           ) : (
             <div className="p-4">
-              <LoadError code={recent.code} />
+              <LoadError code={recent.code} reference={recent.reference} />
             </div>
           )}
         </Card>

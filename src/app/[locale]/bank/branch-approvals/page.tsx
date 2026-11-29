@@ -21,7 +21,7 @@ export default async function BranchApprovalsPage({ params }: { params: Promise<
           </div>
         ) : (
           <div className="p-4">
-            <LoadError code={result.code} />
+            <LoadError code={result.code} reference={result.reference} />
           </div>
         )}
       </Card>

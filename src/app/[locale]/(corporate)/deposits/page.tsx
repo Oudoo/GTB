@@ -55,7 +55,7 @@ export default async function DepositsPage({ params, searchParams }: { params: P
         </form>
         {!result.ok ? (
           <div className="p-4">
-            <LoadError code={result.code} />
+            <LoadError code={result.code} reference={result.reference} />
           </div>
         ) : (
           <div data-testid="deposit-list">

@@ -61,7 +61,7 @@ export default async function CustomersPage({ params, searchParams }: { params: 
           </form>
           {!result.ok ? (
             <div className="p-4">
-              <LoadError code={result.code} />
+              <LoadError code={result.code} reference={result.reference} />
             </div>
           ) : (
             <div data-testid="customer-list">

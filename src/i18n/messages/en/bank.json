@@ -42,7 +42,8 @@
     "restoreReason": "Reason for restoring",
     "restorePending": "A restore proposal is awaiting independent approval.",
     "suspendedBy": "Suspended: {reason}",
-    "cannotPropose": "Your role can view agreements but not propose changes."
+    "cannotPropose": "Your role can view agreements but not propose changes.",
+    "approver": "Approved by"
   },
   "editor": {
     "title": "Propose agreement revision",
@@ -104,7 +105,38 @@
     "after": "Proposed",
     "none": "No differences from the current revision.",
     "count": "{count, plural, one {# change} other {# changes}}",
-    "fullTerms": "Full proposed terms"
+    "fullTerms": "Full proposed terms",
+    "firstNote": "Every term is new in a first revision. The complete proposed terms are set out in the next section; the same terms as a list:",
+    "showAll": "Show all {count, plural, one {# term} other {# terms}} as a list",
+    "terms": {
+      "segment": "Segment",
+      "linkedAccount": "Linked account",
+      "companyLimit": "Company-wide limit",
+      "apiPlan": "API plan (sandbox)",
+      "perMinute": "Calls per minute",
+      "perDay": "Calls per day",
+      "cashReview": "Cash deposits reviewed from",
+      "serviceEnabled": "Service enabled",
+      "typeEnabled": "Transaction type enabled",
+      "rowCap": "Most rows in one file",
+      "limit": "Limit",
+      "fee": "Fee",
+      "band": "Approval band",
+      "from": "from",
+      "fields": {
+        "minor": "Amount",
+        "count": "Number of items",
+        "provenance": "Source of the value",
+        "maxExclusiveMinor": "Up to, not including",
+        "minMinor": "From",
+        "checkerCount": "Checkers required",
+        "transactionType": "Transaction type",
+        "currency": "Currency",
+        "metric": "Measure",
+        "period": "Period",
+        "scope": "Applies to"
+      }
+    }
   },
   "rails": {
     "title": "Rail parameters",

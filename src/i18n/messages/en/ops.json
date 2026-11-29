@@ -15,7 +15,12 @@
     "open": "Open",
     "masked": "Masked — payroll row",
     "search": "Execution reference",
-    "filter": "Filter"
+    "filter": "Filter",
+    "inquiryResult": {
+      "BOOKED": "Posting found",
+      "NOT_FOUND": "No posting found",
+      "UNAVAILABLE": "Core did not answer"
+    }
   },
   "detail": {
     "title": "Execution",
@@ -73,7 +78,12 @@
       "NOT_UNKNOWN": "Already resolved",
       "NOT_FOUND": "No posting found"
     },
-    "noAccess": "Your role can view executions but not act on them."
+    "noAccess": "Your role can view executions but not act on them.",
+    "failureReason": "Why it failed",
+    "phases": {
+      "RAIL": "While waiting for the payment rail",
+      "BOOKING": "While waiting for the core to post"
+    }
   },
   "state": {
     "INTENT": "Not started",

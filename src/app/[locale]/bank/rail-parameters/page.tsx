@@ -16,7 +16,7 @@ export default async function RailParametersPage({ params }: { params: Promise<{
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.rail.read")) return <Forbidden />;
   const result = await load(() => listRailParameters(deps, ctx));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const { parameters, calendars } = result.data;
   const inForce = new Map(parameters.filter((parameter) => parameter.current).map((parameter) => [parameter.rail, parameter]));
   const now = deps.clock.now();

@@ -72,6 +72,14 @@ export function PwaRuntime() {
     }
     setBlocked(false);
     updateRequested.current = true;
+    // The new version may already be in control: the browser activates a waiting worker by
+    // itself once no page of the old version is left, and a navigation can do that. Asking it
+    // to skip waiting would then change nothing and the page would never reload; a plain GET
+    // reload shows the new version instead.
+    if (waiting.state !== "installed" || navigator.serviceWorker.controller === waiting) {
+      window.location.reload();
+      return;
+    }
     waiting.postMessage({ type: "SKIP_WAITING" });
   }, [waiting]);
 

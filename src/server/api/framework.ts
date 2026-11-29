@@ -217,7 +217,16 @@ export function problemResponse(error: DomainError, correlationId: string): Resp
 }
 
 /** Translate anything thrown into a safe DomainError. Internals never reach the client. */
-export function toDomainError(error: unknown, service = "api"): DomainError {
+/**
+ * The database rejected a value as invalid input for its column type (Prisma P2007, such as a
+ * malformed UUID). Request bodies and filters are validated before they reach the database,
+ * so in practice this is an identifier taken from the address.
+ */
+function isMalformedIdentifier(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { name?: unknown }).name === "PrismaClientKnownRequestError" && (error as { code?: unknown }).code === "P2007";
+}
+
+export function toDomainError(error: unknown, service = "api", logFields: Record<string, unknown> = {}): DomainError {
   if (isDomainError(error)) return error;
   if (error instanceof z.ZodError) {
     return new DomainError("VALIDATION_FAILED", {
@@ -234,7 +243,12 @@ export function toDomainError(error: unknown, service = "api"): DomainError {
   if (error instanceof CoreUnavailableError || error instanceof RailUnavailableError) {
     return new DomainError("ADAPTER_UNAVAILABLE");
   }
-  logError(service, "unhandled error", error);
+  if (isMalformedIdentifier(error)) {
+    // An identifier that is not even well formed (for example, an address edited to
+    // `/payments/abc`) names nothing: answer exactly as for any record this caller cannot see.
+    return new DomainError("RESOURCE_NOT_FOUND");
+  }
+  logError(service, "unhandled error", error, logFields);
   return new DomainError("INTERNAL_ERROR");
 }
 

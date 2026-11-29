@@ -14,7 +14,7 @@ export default async function AccountsPage({ params }: { params: Promise<{ local
     <>
       <PageHeader title={t("title")} description={t("description")} />
       {!accounts.ok ? (
-        <LoadError code={accounts.code} />
+        <LoadError code={accounts.code} reference={accounts.reference} />
       ) : accounts.data.length === 0 ? (
         <Card>
           <EmptyState title={t("empty")} description={t("emptyHint")} />

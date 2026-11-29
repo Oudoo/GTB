@@ -694,6 +694,19 @@ describe("authority, audit and sign-in", () => {
     expect(own.status).toBe(403);
     expect(await world.db.approvalVote.count({ where: { approvalRequestId: pendingApproval(payment) } })).toBe(0);
     expect((await maker.get("/bank/corporates", { headers: forgedHeaders })).status).toBe(404);
+    // An identifier edited in the address: an unknown one answers like any record this person
+    // cannot see, a malformed one is refused as invalid or unknown — never an internal error
+    // (pre-handoff sweep, IMP-14).
+    for (const path of ["/payments", "/approvals", "/batches", "/beneficiaries"]) {
+      const unknown = await maker.get(`${path}/${crypto.randomUUID()}`);
+      expect(unknown.status, `${path}/<unknown>`).toBe(404);
+      expect(unknown.body.code, `${path}/<unknown>`).toBe("RESOURCE_NOT_FOUND");
+      for (const id of ["not-an-id", "1"]) {
+        const malformed = await maker.get(`${path}/${id}`);
+        expect([400, 404], `${path}/${id}`).toContain(malformed.status);
+        expect(["VALIDATION_FAILED", "RESOURCE_NOT_FOUND"], `${path}/${id}`).toContain(malformed.body.code);
+      }
+    }
 
     // A bank administrator of another bank cannot read or change this bank's corporate.
     const otherBank = await world.as("bankBAdmin");

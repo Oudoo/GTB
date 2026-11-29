@@ -15,7 +15,7 @@ export default async function ReconciliationRunPage({ params }: { params: Promis
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.recon.manage")) return <Forbidden />;
   const result = await load(() => getReconciliationRun(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const { run, breaks } = result.data;
 
   const side = (value: Side) =>

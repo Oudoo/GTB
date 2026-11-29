@@ -12,7 +12,7 @@ export default async function ReconciliationPage({ params }: { params: Promise<{
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.recon.manage")) return <Forbidden />;
   const result = await load(() => listReconciliationRuns(deps, ctx));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const today = businessDateOf(deps.clock.now(), deps.timeZone);
   const runState = (state: string) => {
     const key = `ops.recon.runState.${state}` as Parameters<typeof t>[0];

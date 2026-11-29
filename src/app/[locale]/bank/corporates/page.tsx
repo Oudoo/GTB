@@ -10,7 +10,7 @@ export default async function BankCorporatesPage({ params }: { params: Promise<{
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.corporates.read")) return <Forbidden />;
   const result = await load(() => listBankCorporates(deps, ctx));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
 
   const columns: Column<BankCorporateRow>[] = [
     {

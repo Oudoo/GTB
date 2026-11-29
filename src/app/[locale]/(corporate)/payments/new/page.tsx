@@ -23,9 +23,9 @@ export default async function NewPaymentPage({ params }: { params: Promise<{ loc
       ← {t("corp.payments.title")}
     </Link>
   );
-  if (!options.ok) return <LoadError code={options.code} />;
-  if (!accounts.ok) return <LoadError code={accounts.code} />;
-  if (!beneficiaries.ok) return <LoadError code={beneficiaries.code} />;
+  if (!options.ok) return <LoadError code={options.code} reference={options.reference} />;
+  if (!accounts.ok) return <LoadError code={accounts.code} reference={accounts.reference} />;
+  if (!beneficiaries.ok) return <LoadError code={beneficiaries.code} reference={beneficiaries.reference} />;
 
   if (options.data.agreementState !== "ACTIVE") {
     return (

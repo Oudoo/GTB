@@ -21,7 +21,7 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
     mayPropose ? load(() => listLocalInbox(deps, ctx)) : null,
     load(() => requireEffectivePolicy(deps.db, ctx.corporateId as string, deps.clock.now())),
   ]);
-  if (!members.ok) return <LoadError code={members.code} />;
+  if (!members.ok) return <LoadError code={members.code} reference={members.reference} />;
   // Only accounts the signed agreement links can be granted.
   const linked = policy.ok ? policy.data.terms.linkedAccounts : [];
   const accounts = (await deps.db.account.findMany({ where: { corporateId: ctx.corporateId as string, id: { in: linked } }, select: { id: true, name: true, nameAr: true, maskedNumber: true }, orderBy: { name: "asc" } })).map((account) => ({ id: account.id, label: `${locale === "ar" ? account.nameAr : account.name} · ${account.maskedNumber}` }));
@@ -112,7 +112,7 @@ export default async function AdminUsersPage({ params }: { params: Promise<{ loc
             </div>
           ) : (
             <div className="p-4">
-              <LoadError code={proposals.code} />
+              <LoadError code={proposals.code} reference={proposals.reference} />
             </div>
           )}
         </Card>

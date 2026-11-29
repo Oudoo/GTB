@@ -28,7 +28,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
         }
       />
       {!result.ok ? (
-        <LoadError code={result.code} />
+        <LoadError code={result.code} reference={result.reference} />
       ) : (
         <div className="flex flex-col gap-5">
           {result.data.agreementState !== "ACTIVE" ? (

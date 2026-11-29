@@ -219,7 +219,8 @@ export function DataList<T>({
         {rows.map((row) => (
           <li key={rowKey(row)} className="px-4 py-3">
             <div className="font-semibold">{primary?.cell(row)}</div>
-            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            {/* The label column never takes more than half the card, so a long label wraps instead of squeezing the value. */}
+            <dl className="mt-2 grid grid-cols-[fit-content(50%)_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
               {columns
                 .filter((column) => column !== primary)
                 .map((column) => (

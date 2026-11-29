@@ -24,7 +24,7 @@ export default async function AccountDetailPage({
   if (!can(ctx, "accounts.read")) return <Forbidden />;
 
   const account = await load(() => getAccount(deps, ctx, id));
-  if (!account.ok) return <LoadError code={account.code} />;
+  if (!account.ok) return <LoadError code={account.code} reference={account.reference} />;
   const view = search.view === "intraday" || search.view === "completed" ? search.view : "all";
   const statement = await load(() =>
     getStatement(deps, ctx, id, {
@@ -55,7 +55,8 @@ export default async function AccountDetailPage({
                 </span>
               ) : null}
             </span>
-          ) : (
+          ) : line.kind === "OPENING_BALANCE" ? null : (
+            // The sandbox opening balance is a fixture: its badge and reference already say it all.
             <bdi>{line.description}</bdi>
           )}
           {line.reference ? (
@@ -152,7 +153,7 @@ export default async function AccountDetailPage({
           </form>
           {!statement.ok ? (
             <div className="p-4">
-              <LoadError code={statement.code} />
+              <LoadError code={statement.code} reference={statement.reference} />
             </div>
           ) : (
             <>

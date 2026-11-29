@@ -13,12 +13,20 @@ export default async function ExecutionPage({ params }: { params: Promise<{ loca
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.operations.read")) return <Forbidden />;
   const result = await load(() => getExecution(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const execution = result.data;
   const { instruction } = execution;
   const label = (prefix: string, key: string) => {
     const full = `ops.${prefix}.${key}` as Parameters<typeof t>[0];
     return t.has(full) ? t(full) : key;
+  };
+  const failureText = (code: string) => {
+    const full = `types.failure.${code}` as Parameters<typeof t>[0];
+    return t.has(full) ? t(full) : t("types.failure.OTHER");
+  };
+  const serviceName = (service: string) => {
+    const full = `audit.service.${service}` as Parameters<typeof t>[0];
+    return t.has(full) ? t(full) : service;
   };
 
   return (
@@ -60,14 +68,26 @@ export default async function ExecutionPage({ params }: { params: Promise<{ loca
                     ),
                     wide: true,
                   },
-                  ...(execution.unknownPhase ? [{ label: t("ops.detail.phase"), value: <Code>{execution.unknownPhase}</Code> }] : []),
-                  ...(execution.failureCode ? [{ label: t("types.failure.OTHER"), value: <Code>{execution.failureCode}</Code> }] : []),
+                  ...(execution.unknownPhase ? [{ label: t("ops.detail.phase"), value: <span data-phase={execution.unknownPhase}>{label("detail.phases", execution.unknownPhase)}</span> }] : []),
+                  ...(execution.failureCode
+                    ? [
+                        {
+                          label: t("ops.detail.failureReason"),
+                          value: (
+                            <span data-failure={execution.failureCode}>
+                              {failureText(execution.failureCode)} <Code className="text-xs">{execution.failureCode}</Code>
+                            </span>
+                          ),
+                          wide: true,
+                        },
+                      ]
+                    : []),
                   { label: t("ops.detail.inquiries"), value: <span data-testid="inquiry-count">{execution.inquiryCount}</span> },
                   {
                     label: t("ops.queue.lastInquiry"),
                     value: execution.lastInquiryAt ? (
                       <span data-testid="last-inquiry" data-result={execution.lastInquiryResult ?? ""}>
-                        {formatDateTime(execution.lastInquiryAt, locale, deps.timeZone)} · <Code className="text-xs">{execution.lastInquiryResult}</Code>
+                        {formatDateTime(execution.lastInquiryAt, locale, deps.timeZone)} · {execution.lastInquiryResult ? label("queue.inquiryResult", execution.lastInquiryResult) : "—"}
                       </span>
                     ) : (
                       t("ops.queue.never")
@@ -120,7 +140,7 @@ export default async function ExecutionPage({ params }: { params: Promise<{ loca
                 <li key={index} className="px-4 py-2.5 text-sm sm:px-5" data-code={entry.code}>
                   <span className="font-semibold">{label("history", entry.code)}</span>
                   <span className="block text-muted">
-                    {formatDateTime(entry.at, locale, deps.timeZone)} · <bdi>{entry.actor ?? entry.service ?? ""}</bdi>
+                    {formatDateTime(entry.at, locale, deps.timeZone)} · <bdi>{entry.actor ?? (entry.service ? serviceName(entry.service) : "")}</bdi>
                   </span>
                 </li>
               ))}

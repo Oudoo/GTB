@@ -150,3 +150,18 @@ test("E-11c sign-in and an approval are completed with the keyboard alone", asyn
   expect(decided.body.data).toMatchObject({ state: "APPROVED", approvalsCount: 1 });
   await context.close();
 });
+
+test("E-11d every page has its own browser-tab title (WCAG 2.4.2)", async ({ actor, path, appLocale }) => {
+  const brand = appLocale === "ar" ? "القريب" : "Al Qarib";
+  const maker = await actor("aMaker");
+  const titles: string[] = [];
+  for (const route of ["/dashboard", "/accounts", "/payments", "/payments/new", "/approvals", "/limits", "/agreement"]) {
+    await maker.goto(path(route));
+    const heading = (await maker.locator("main h1").first().innerText()).replace(/\s+/g, " ").trim();
+    expect(heading.length, route).toBeGreaterThan(0);
+    await expect(maker).toHaveTitle(`${heading} · ${brand}`);
+    titles.push(await maker.title());
+  }
+  // Every title is different: a person with several tabs open can tell them apart.
+  expect(new Set(titles).size).toBe(titles.length);
+});

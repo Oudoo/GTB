@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Badge, Callout, Card, CardHeader, Code, DetailList, LinkButton, PageHeader } from "@/components/ui/primitives";
 import { StatusBadge } from "@/components/ui/status";
-import { TermsDiff } from "@/features/agreement/terms-diff";
+import { TermsDiff, reviewRowCount } from "@/features/agreement/terms-diff";
 import { TermsView } from "@/features/agreement/terms-view";
 import { Forbidden, LoadError } from "@/features/common/states";
 import { Link } from "@/i18n/navigation";
@@ -19,10 +19,10 @@ export default async function AgreementVersionPage({ params }: { params: Promise
   const t = await getTranslations({ locale });
   if (!can(ctx, "bank.corporates.read")) return <Forbidden />;
   const result = await load(() => getAgreementVersionReview(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const { version, changes, previousVersionNo, corporateId } = result.data;
   const overview = await load(() => getBankAgreementOverview(deps, ctx, corporateId));
-  if (!overview.ok) return <LoadError code={overview.code} />;
+  if (!overview.ok) return <LoadError code={overview.code} reference={overview.reference} />;
   const corporateName = locale === "ar" ? overview.data.corporate.legalNameAr : overview.data.corporate.legalName;
 
   return (
@@ -73,14 +73,14 @@ export default async function AgreementVersionPage({ params }: { params: Promise
         <Card data-testid="terms-diff">
           <CardHeader
             title={previousVersionNo === null ? t("bank.diff.titleFirst") : t("bank.diff.title", { version: previousVersionNo })}
-            action={<Badge tone={changes.length > 0 ? "info" : "neutral"}>{t("bank.diff.count", { count: changes.length })}</Badge>}
+            action={<Badge tone={changes.length > 0 ? "info" : "neutral"}>{t("bank.diff.count", { count: reviewRowCount(changes) })}</Badge>}
           />
           {changes.length === 0 ? (
             <div className="p-4 sm:p-5">
               <Callout tone="neutral" role="note">{t("bank.diff.none")}</Callout>
             </div>
           ) : (
-            <TermsDiff changes={changes} accounts={overview.data.accounts} />
+            <TermsDiff changes={changes} accounts={overview.data.accounts} firstRevision={previousVersionNo === null} />
           )}
         </Card>
 

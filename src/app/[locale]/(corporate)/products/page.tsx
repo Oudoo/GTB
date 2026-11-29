@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { DOMAINS, MODULE_REGISTRY, isDeliveredInR1 } from "@/contracts/modules";
 import { Badge, Card, Code, PageHeader } from "@/components/ui/primitives";
+import { LIMIT_BASIS_KEY, RAIL_NAME_KEY } from "@/features/products/catalogue-labels";
 import { loadAgreementStatus } from "@/server/domain/agreements/policy";
 import { load, requireCorporatePage } from "@/server/page";
 
@@ -14,6 +15,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
   const t = await getTranslations({ locale });
   const status = await load(() => loadAgreementStatus(deps.db, ctx.corporateId as string, deps.clock.now()));
   const enabled = new Set(status.ok && status.data.policy ? [...status.data.policy.modules.keys()] : []);
+  const limitBasis = (value: string) => (LIMIT_BASIS_KEY[value] ? t(`corp.products.basis.${LIMIT_BASIS_KEY[value]}` as Parameters<typeof t>[0]) : value);
+  const railName = (value: string) => (RAIL_NAME_KEY[value] ? t(`corp.products.railNames.${RAIL_NAME_KEY[value]}` as Parameters<typeof t>[0]) : value);
 
   return (
     <>
@@ -50,8 +53,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
                         : t("corp.products.deferredNote")}
                     </p>
                     <p className="mt-auto text-xs text-muted">
-                      {definition.rails.length > 0 ? <>{t("corp.products.rails")}: <bdi>{definition.rails.join(", ")}</bdi> · </> : null}
-                      {t("corp.products.limitBasis")}: <bdi>{definition.limitBasis}</bdi> · {t("corp.products.sourcePages", { pages: definition.sourcePages })}
+                      {definition.rails.length > 0 ? <>{t("corp.products.rails")}: <bdi>{definition.rails.map(railName).join(locale === "ar" ? "، " : ", ")}</bdi> · </> : null}
+                      {t("corp.products.limitBasis")}: <bdi>{limitBasis(definition.limitBasis)}</bdi> · {t("corp.products.sourcePages", { pages: definition.sourcePages })}
                     </p>
                   </Card>
                 );

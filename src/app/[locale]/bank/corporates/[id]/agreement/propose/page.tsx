@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Callout, PageHeader } from "@/components/ui/primitives";
+import { accountLabel } from "@/lib/format";
 import { AgreementEditor } from "@/features/agreement/client/agreement-editor";
 import { Forbidden, LoadError } from "@/features/common/states";
 import { Link } from "@/i18n/navigation";
@@ -16,8 +17,8 @@ export default async function ProposeAgreementPage({ params }: { params: Promise
     load(() => getBankAgreementOverview(deps, ctx, id)),
     load(() => getAgreementTemplate(deps, ctx, id)),
   ]);
-  if (!overviewResult.ok) return <LoadError code={overviewResult.code} />;
-  if (!templateResult.ok) return <LoadError code={templateResult.code} />;
+  if (!overviewResult.ok) return <LoadError code={overviewResult.code} reference={overviewResult.reference} />;
+  if (!templateResult.ok) return <LoadError code={templateResult.code} reference={templateResult.reference} />;
   const overview = overviewResult.data;
   const corporateName = locale === "ar" ? overview.corporate.legalNameAr : overview.corporate.legalName;
   const pending = overview.versions.some((version) => version.status === "PENDING_APPROVAL");
@@ -46,7 +47,7 @@ export default async function ProposeAgreementPage({ params }: { params: Promise
           initialTerms={basis?.terms ?? templateResult.data}
           accounts={overview.accounts
             .filter((account) => account.status !== "CLOSED")
-            .map((account) => ({ id: account.id, label: `${locale === "ar" ? account.nameAr : account.name} (${account.maskedNumber})` }))}
+            .map((account) => ({ id: account.id, label: accountLabel(locale === "ar" ? account.nameAr : account.name, account.maskedNumber) }))}
           timeZone={deps.timeZone}
           defaultFrom={`${today}T${localTimeOf(now, deps.timeZone)}`}
           defaultUntil={`${addDays(today, 365)}T00:00`}

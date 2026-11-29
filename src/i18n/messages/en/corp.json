@@ -259,7 +259,10 @@
     "rowCap": "Rows per batch: {count}",
     "depositPolicy": "Branch deposit policy",
     "managerThreshold": "Branch manager approval above",
-    "perDepositCap": "Maximum per deposit"
+    "perDepositCap": "Maximum per deposit",
+    "linkedAccounts": "Linked accounts",
+    "cashReview": "Cash deposits reviewed from",
+    "apiPlan": "API plan (sandbox): {perMinute} calls per minute, {perDay} per day"
   },
   "limits": {
     "title": "Limits and usage",
@@ -293,7 +296,29 @@
     "limitBasis": "Limit basis",
     "sourcePages": "Catalogue pages {pages}",
     "subsetNote": "Only the named subset is delivered in this release.",
-    "deferredNote": "Planned for a later release. There is no working screen for it yet."
+    "deferredNote": "Planned for a later release. There is no working screen for it yet.",
+    "basis": {
+      "amount": "Amount",
+      "amountItems": "Amount and number of items",
+      "amountPerCurrency": "Amount per currency",
+      "batchTotalItems": "Batch total and number of items",
+      "amountPerDeposit": "Amount per deposit",
+      "items": "Number of items",
+      "amountHeld": "Amount held",
+      "exposure": "Exposure",
+      "creditLimit": "Credit limit",
+      "calls": "API calls",
+      "none": "Not applicable"
+    },
+    "railNames": {
+      "swift": "SWIFT",
+      "internal": "Internal transfer",
+      "branch": "Branch",
+      "card": "Card",
+      "cardNetwork": "Card network",
+      "api": "API",
+      "file": "File exchange"
+    }
   },
   "more": {
     "title": "More",

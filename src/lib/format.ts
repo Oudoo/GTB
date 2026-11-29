@@ -54,3 +54,12 @@ export function ageText(iso: string, now: Date, locale: string): string {
   if (seconds < 86_400) return formatter.format(-Math.round(seconds / 3600), "hour");
   return formatter.format(-Math.round(seconds / 86_400), "day");
 }
+
+/**
+ * "Account name (masked number)". The number is wrapped in Unicode isolates (LRI \u2066 …
+ * PDI \u2069) so it stays one left-to-right run inside right-to-left text, and a word joiner
+ * (\u2060) after each hyphen keeps it on one line when the label wraps on a phone.
+ */
+export function accountLabel(name: string, maskedNumber: string): string {
+  return `${name} (\u2066${maskedNumber.replaceAll("-", "-\u2060")}\u2069)`;
+}

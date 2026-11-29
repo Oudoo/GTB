@@ -32,7 +32,9 @@
     "worker": "Processing service",
     "maintenance": "Scheduled maintenance",
     "approval": "Approval engine",
-    "seed": "Demo data setup"
+    "seed": "Demo data setup",
+    "policy": "Policy check",
+    "simulator": "Sandbox simulator"
   },
   "results": {
     "SUCCESS": "Done",
@@ -143,7 +145,90 @@
           "added": "Extract overlay added",
           "removed": "Extract overlay removed"
         }
+      },
+      "cheque": {
+        "event": "Sandbox: cheque cleared or returned"
       }
+    },
+    "admin": {
+      "invitation": {
+        "accepted": "Invitation accepted — access activated"
+      },
+      "user": {
+        "proposed": "Access change proposed",
+        "suspended": "User suspended — sessions ended"
+      }
+    },
+    "batch": {
+      "uploaded": "File uploaded for validation",
+      "rows": {
+        "accepted": "Rows to pay confirmed"
+      },
+      "submitted": "Batch submitted for approval",
+      "cancelled": "Batch cancelled",
+      "release": {
+        "retry": "Batch release requested again"
+      },
+      "retry": {
+        "created": "Failed rows resubmitted as a new batch"
+      },
+      "errors": {
+        "exported": "Error report downloaded"
+      },
+      "result": {
+        "exported": "Result file downloaded"
+      },
+      "execution": {
+        "processing": "Batch execution started",
+        "completed": "Batch completed — every row settled",
+        "partially_completed": "Batch partly completed — see the rows",
+        "failed": "Batch failed — nothing debited"
+      }
+    },
+    "credential": {
+      "created": "API token issued",
+      "revoked": "API token revoked"
+    },
+    "customer": {
+      "created": "Customer added"
+    },
+    "deposit": {
+      "captured": "Deposit captured at the branch",
+      "posted": "Deposit credited to the account",
+      "posting": {
+        "rejected": "Deposit not credited — rejected by the banking system"
+      },
+      "receipt": {
+        "downloaded": "Deposit receipt downloaded"
+      }
+    },
+    "invoice": {
+      "created": "Invoice created",
+      "allocated": "Deposit allocated to an invoice"
+    },
+    "payroll": {
+      "detail": {
+        "read": "Payroll details viewed"
+      },
+      "employees": {
+        "read": "Employee list viewed",
+        "import": {
+          "previewed": "Employee file checked",
+          "committed": "Employee file imported"
+        }
+      },
+      "employee": {
+        "created": "Employee added",
+        "updated": "Employee details changed"
+      }
+    },
+    "report": {
+      "requested": "Report requested",
+      "downloaded": "Report downloaded"
+    },
+    "webhook": {
+      "created": "Webhook added",
+      "disabled": "Webhook disabled"
     }
   },
   "targets": {
@@ -159,7 +244,17 @@
     "reconciliationRun": "Reconciliation run",
     "reconciliationBreak": "Reconciliation break",
     "simulator": "Simulator",
-    "repairProposal": "Repair proposal"
+    "repairProposal": "Repair proposal",
+    "apiCredential": "API token",
+    "batch": "Batch",
+    "customer": "Customer",
+    "deposit": "Deposit",
+    "importSession": "File import",
+    "invoice": "Invoice",
+    "payrollEmployee": "Employee",
+    "report": "Report",
+    "userChange": "Access change",
+    "webhookSubscription": "Webhook"
   },
   "fields": {
     "before": "Before",
@@ -211,6 +306,62 @@
     "fault": "Fault",
     "uses": "Uses",
     "kind": "Kind",
-    "result": "Result"
+    "result": "Result",
+    "acceptedCount": "Rows accepted",
+    "acceptedRowsHash": "Digest of the accepted rows",
+    "accountMatchStatus": "Account name check",
+    "accounts": "Accounts",
+    "active": "Active",
+    "applied": "Applied",
+    "branchCode": "Branch",
+    "cashReviewFlag": "Flagged for cash review",
+    "code": "Code",
+    "created": "Added",
+    "updated": "Changed",
+    "unchanged": "Unchanged",
+    "notImported": "Not imported",
+    "customerCode": "Customer code",
+    "depositReference": "Deposit reference",
+    "events": "Events",
+    "excludedValid": "Valid rows left out",
+    "executionMode": "When to execute",
+    "expiresInDays": "Expires in (days)",
+    "feeTotalMinor": "Total fees",
+    "fields": "Fields changed",
+    "fileSha256": "File fingerprint (SHA-256)",
+    "format": "Format",
+    "fromDate": "From",
+    "toDate": "To",
+    "host": "Host",
+    "invalid": "Invalid rows",
+    "valid": "Valid rows",
+    "invoiceReference": "Invoice reference",
+    "locale": "Language",
+    "method": "Method",
+    "name": "Name",
+    "notSubmitted": "Not submitted",
+    "overlayId": "Simulated statement change",
+    "parentBatchId": "Original batch",
+    "parentReference": "Original batch reference",
+    "prefix": "Token prefix",
+    "requiresManager": "Needs branch manager approval",
+    "rows": "Rows",
+    "scopes": "Permissions",
+    "targetMembershipId": "User concerned",
+    "totalMinor": "Total",
+    "type": "Type",
+    "warningsAcknowledged": "Warnings acknowledged",
+    "returned": "Returned",
+    "accepted": "Accepted",
+    "unknown": "Outcome unknown",
+    "settled": "Settled",
+    "failed": "Failed",
+    "hasLimits": "Personal limits set",
+    "roles": "Roles"
+  },
+  "values": {
+    "redacted": "Hidden — confidential",
+    "true": "Yes",
+    "false": "No"
   }
 }

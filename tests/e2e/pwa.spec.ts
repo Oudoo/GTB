@@ -107,8 +107,13 @@ test("P-04, P-11 the worker caches only the public allowlist; banking requests a
   );
   expect(offlineWrite).toBe("network-error");
   await page.context().setOffline(false);
-  await page.goto(path("/accounts"));
-  await expect(page.getByTestId("account-OPERATING")).toBeVisible();
+  // The offline document reloads itself when the connection returns (public/offline.html);
+  // that reload can cut the next navigation short (net::ERR_ABORTED), so navigate until one
+  // completes.
+  await expect(async () => {
+    await page.goto(path("/accounts"));
+    await expect(page.getByTestId("account-OPERATING")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   // Nothing was queued while offline: no payment draft appeared.
   const after = await page.evaluate(async () => (await caches.keys()).length);
   expect(after).toBe(1);

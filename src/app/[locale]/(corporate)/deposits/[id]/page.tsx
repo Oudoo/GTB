@@ -13,7 +13,7 @@ export default async function DepositPage({ params }: { params: Promise<{ locale
   const t = await getTranslations({ locale });
   if (!can(ctx, "deposits.read")) return <Forbidden />;
   const result = await load(() => getDeposit(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   return (
     <>
       <PageHeader

@@ -86,7 +86,7 @@ export async function BatchListView({ kind, deps, ctx, locale, cursor }: PagePro
       <Card>
         {!result.ok ? (
           <div className="p-4">
-            <LoadError code={result.code} />
+            <LoadError code={result.code} reference={result.reference} />
           </div>
         ) : (
           <>
@@ -115,7 +115,7 @@ export async function BatchUploadView({ kind, deps, ctx, locale }: PageProps) {
   const t = await getTranslations({ locale });
   if (!canCreate(ctx, kind)) return <Forbidden />;
   const accounts = await load(() => listAccounts(deps, ctx, { withBalances: false }));
-  if (!accounts.ok) return <LoadError code={accounts.code} />;
+  if (!accounts.ok) return <LoadError code={accounts.code} reference={accounts.reference} />;
   const payable = accounts.data.filter((account) => rightsFor(ctx, account.id).debit).map((account) => ({ id: account.id, label: `${locale === "ar" ? account.nameAr : account.name} · ${account.maskedNumber}` }));
   return (
     <>
@@ -247,7 +247,7 @@ export async function BatchDetailView({ kind, deps, ctx, locale, id, rowFilter }
   const t = await getTranslations({ locale });
   if (!canRead(ctx, kind)) return <Forbidden />;
   const result = await load(() => getBatch(deps, ctx, id));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const batch = result.data;
   // A bulk batch is not shown under /payroll and the other way round.
   if (batch.kind !== kind) return <LoadError code="RESOURCE_NOT_FOUND" />;
@@ -478,7 +478,7 @@ export async function BatchDetailView({ kind, deps, ctx, locale, id, rowFilter }
             </nav>
             {!rows.ok ? (
               <div className="p-4">
-                <LoadError code={rows.code} />
+                <LoadError code={rows.code} reference={rows.reference} />
               </div>
             ) : (
               <div data-testid="batch-rows" data-projection={rows.data.projection}>

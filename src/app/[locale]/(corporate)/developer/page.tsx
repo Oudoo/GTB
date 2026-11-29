@@ -70,7 +70,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ loca
             </div>
           ) : (
             <div className="p-4">
-              <LoadError code={credentials.code} />
+              <LoadError code={credentials.code} reference={credentials.reference} />
             </div>
           )}
         </Card>
@@ -98,7 +98,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ loca
             </div>
           ) : (
             <div className="p-4">
-              <LoadError code={webhooks.code} />
+              <LoadError code={webhooks.code} reference={webhooks.reference} />
             </div>
           )}
         </Card>
@@ -118,7 +118,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ loca
               <DataList rows={deliveries.data} columns={deliveryColumns} rowKey={(delivery) => delivery.id} caption={t("developer.webhooks.log")} empty={<EmptyState title={t("developer.webhooks.logEmpty")} />} />
             ) : (
               <div className="p-4">
-                <LoadError code={deliveries.code} />
+                <LoadError code={deliveries.code} reference={deliveries.reference} />
               </div>
             )}
           </Card>

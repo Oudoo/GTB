@@ -11,7 +11,7 @@ export default async function BankOverviewPage({ params }: { params: Promise<{ l
   const { deps, ctx, locale } = await requireBankPage((await params).locale);
   const t = await getTranslations({ locale });
   const result = await load(() => getBankOverview(deps, ctx));
-  if (!result.ok) return <LoadError code={result.code} />;
+  if (!result.ok) return <LoadError code={result.code} reference={result.reference} />;
   const overview = result.data;
   const bankName = locale === "ar" ? overview.bank.nameAr : overview.bank.name;
 
