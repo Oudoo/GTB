@@ -4,7 +4,9 @@ Maintained by the implementer. It is **not** an independent audit verdict; the r
 document 08 and writes the verdict into [IMPLEMENTATION-REVIEW.md](IMPLEMENTATION-REVIEW.md).
 
 - Started 2026-11-26 from planning handoff commit `972d6af` (documents 01–12, no application code).
-- Status at tested revision **`dc2fa68`** (2026-11-27). Executed checks, exit codes and counts:
+- Status at tested revision **`29a013a`** (2026-11-29), after the fixes from the pre-handoff sweep
+  of the hosted demo. Executed checks, exit codes and counts:
+  [evidence/gate-29a013a.md](evidence/gate-29a013a.md); the original full record is
   [evidence/gate-dc2fa68.md](evidence/gate-dc2fa68.md).
 - Statuses: `verified` — the task's exit evidence was executed and passed at the tested revision;
   `in-progress` — working code exists but part of the documented exit evidence is missing (the
@@ -19,17 +21,17 @@ document 08 and writes the verdict into [IMPLEMENTATION-REVIEW.md](IMPLEMENTATIO
 | Frozen install | `pnpm install --frozen-lockfile` | exit 0 (also on a fresh GitHub Actions checkout) |
 | Lint | `pnpm lint` | clean, 0 warnings |
 | Types | `pnpm typecheck` | clean (application, worker, scripts, tests) |
-| Unit | `pnpm test:unit` | 225 passed / 225 |
+| Unit | `pnpm test:unit` | 242 passed / 242 |
 | Integration, real PostgreSQL 16 | `pnpm test:integration` | 59 passed / 59 |
 | Contract | `pnpm test:contract` | 5 passed / 5 |
 | OpenAPI drift | `pnpm openapi:check` | up to date, 116 operations |
 | Dependency audit | `pnpm audit` | no known vulnerabilities |
 | Production build and worker bundle | `pnpm build` | succeeded |
-| Browser journeys, production build, separate worker, own database | `pnpm test:e2e --trace off` | 36 passed / 36 (18 journeys × English desktop and Arabic 390 px emulation) |
+| Browser journeys, production build, separate worker, own database | `pnpm test:e2e` | 44 passed / 44, twice in a row (22 journeys × English desktop and Arabic 390 px emulation) |
 | Fresh database, seed twice | `pnpm db:reset-demo --yes`, `pnpm db:seed` | second seed created nothing |
 | Business smoke against the running app and worker | `pnpm smoke` | passed, 13 checks |
 | Worker killed, app stopped, both restarted | `pnpm smoke --restart-check` | passed, one debit |
-| CI on GitHub Actions (fresh checkout, PostgreSQL 16.16 service) | `.github/workflows/ci.yml` | success on `dc2fa68` (run #6) and on `c8581d9` (run #5), both jobs |
+| CI on GitHub Actions (fresh checkout, PostgreSQL 16.16 service) | `.github/workflows/ci.yml` | success on `dc2fa68` (run #6) and on `c8581d9` (run #5), both jobs; for `29a013a` see the pull request checks |
 
 No test is skipped, marked expected-to-fail or excluded. Nothing was run against a real bank system.
 
@@ -38,7 +40,7 @@ No test is skipped, marked expected-to-fail or excluded. Nothing was run against
 | Task | Status | Paths | Executed evidence | Remaining gaps |
 |---|---|---|---|---|
 | FND-001 inventory, version pins | verified | `package.json`, `.node-version`, DEC-001/002 | Pinned toolchain installs and builds | — |
-| FND-002 Next.js strict TS, scripts | verified | `next.config.ts`, `tsconfig.json`, `eslint.config.mjs` | Frozen install, lint, typecheck, 225 unit tests, build | — |
+| FND-002 Next.js strict TS, scripts | verified | `next.config.ts`, `tsconfig.json`, `eslint.config.mjs` | Frozen install, lint, typecheck, 242 unit tests, build | — |
 | FND-003 PostgreSQL, migrations, worker | verified | `prisma/schema/*`, `prisma/migrations/*`, `scripts/db-*.ts`, `scripts/dev-postgres.sh`, `worker/index.ts`, `compose.yaml` | Fresh migration with separate owner/runtime roles; worker heartbeat (`pnpm worker:status`); `tests/unit/migrations.test.ts` | `compose.yaml` **not executed** (no Docker). The admin-URL path it needs was broken until `848e538` and is now executed locally over TCP and in CI |
 | FND-004 contracts, money, clock, logging | verified | `src/contracts/*`, `src/server/{clock,logging,hash}.ts`, `src/lib/calendar.ts` | U-MON, U-CAL, log redaction tests | — |
 | FND-005 CI | verified | `.github/workflows/ci.yml` | Run #6 green on `dc2fa68`: both jobs, PostgreSQL 16 service; lint, types, unit, integration, contract, OpenAPI check, build and the 36 journeys executed there | Runs #1–#2 failed on the provisioning defect above; #3–#4 were cancelled by newer pushes |
@@ -132,7 +134,7 @@ No test is skipped, marked expected-to-fail or excluded. Nothing was run against
 | Task | Status | Paths | Executed evidence | Remaining gaps |
 |---|---|---|---|---|
 | REL-001 bilingual, accessibility, responsive, PWA, device pass | **in-progress** | `src/pwa/*`, `tests/e2e/{e11-accessibility,pwa}.spec.ts` | E-11a/b/c; P-01, P-04..P-08, P-10, P-11 in emulation | **No physical device** (P-02, P-03, device parts of P-09/P-10); **P-12 other engines not run** |
-| REL-002 full verification suite | **in-progress** | `tests/**` | 225 unit, 59 integration, 5 contract, 36 journeys | I-40 missing; E-03, E-04, E-05, E-10, E-12 not as browser journeys; no adapter contract suite |
+| REL-002 full verification suite | **in-progress** | `tests/**` | 242 unit, 59 integration, 5 contract, 44 journeys | I-40 missing; E-03, E-04, E-05, E-10, E-12 not as browser journeys; no adapter contract suite |
 | REL-003 fresh setup and restart | verified | `scripts/*`, `docs/RUNBOOK.md` | Two fresh provisions (local, CI); seed twice; smoke; restart check | Docker path not executed |
 | REL-004 security and dependency review, load samples | **in-progress** | — | `pnpm audit` clean; secret and shortcut searches (review file) | **No performance measurement** |
 | REL-005 runbook, environment sample, requirement map | verified | `README.md`, `docs/RUNBOOK.md`, `.env.example`, review file | Commands in the runbook are the ones executed | — |
@@ -142,7 +144,7 @@ No test is skipped, marked expected-to-fail or excluded. Nothing was run against
 | Task | Status | Evidence | Gaps |
 |---|---|---|---|
 | MOB-101 manifest, icons, worker baseline | verified (emulation) | P-01, P-04/P-11 | Installation on a device not checked |
-| MOB-102 mobile navigation, forms, approvals, imports | verified (emulation) | All 18 journeys at 390 px in Arabic, including file selection and approval review | 360 px checked for overflow only (P-10) |
+| MOB-102 mobile navigation, forms, approvals, imports | verified (emulation) | All 22 journeys at 390 px in Arabic, including file selection and approval review | 360 px checked for overflow only (P-10) |
 | MOB-103 offline masking, lost response, session lifecycle | verified (emulation) | P-05, P-06, P-07 | — |
 | MOB-104 mobile PDF/file flows, alerts, reports | in-progress | File upload via the page's file input in emulation; receipt and report downloads | A real phone file picker and PDF viewer were never used |
 | MOB-105 production-mode PWA tests, device evidence, runbook | in-progress | P-01, P-04..P-08, P-10, P-11 on the production build | P-02, P-03, P-12 pending |

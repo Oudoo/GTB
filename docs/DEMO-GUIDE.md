@@ -88,7 +88,9 @@ already in force. Continue from step 4, or propose a revision to see the same tw
   `CUST-001`, cash above LYD 2,000 → **Capture deposit** → `manager1` → **Branch approvals** must
   approve → receipt. A cheque is credited only after `ops` clears it in **Sandbox simulator**.
 - **Arabic and phone:** switch the language to العربية, or change `/en` to `/ar` in the address;
-  open the same link on a phone.
+  open the same link on a phone. Names of the synthetic companies, people and recipients, and
+  references and reasons typed into the demo, are data: they appear as entered, in either
+  language.
 - **Clock and outages:** `ops` → **Sandbox simulator** can move the sandbox clock forward (ACH
   cut-off is 14:00 Tripoli time, Sunday to Thursday) and switch the simulated core offline. The
   clock and the switches are shared by everyone using the demo, and the clock cannot be moved back

@@ -14,8 +14,8 @@ a missing entry is not a pass.
 |---|---|
 | Implementer | Claude (Anthropic), in a cloud session on branch `claude/sweet-knuth-tetgjn`, pull request [Oudoo/GTB#1](https://github.com/Oudoo/GTB/pull/1) |
 | Independent reviewer | Pending (Codex) |
-| Evidence date | 2026-11-27 (UTC) |
-| Tested code revision | `dc2fa68b2a6321dfc63ca192d146aad6e978d5e3`. Application code (`src/`, `worker/`, `prisma/`) is unchanged after it (`git diff --stat dc2fa68 HEAD -- src worker prisma` is empty). Later commits add documentation and, in `b0db403`, container packaging for a hosted demo: `Dockerfile`, `deploy/coolify.compose.yml`, `scripts/{db-provision.ts,container-start.sh,worker-healthcheck.mjs}`, one `package.json` script and a CI job (see "Hosted sandbox demo" below) |
+| Evidence date | 2026-11-27 (UTC), updated 2026-11-29 for `29a013a` |
+| Tested code revision | `29a013aaaf5c8972be84205b89a70f051061c833` — the fixes from the pre-handoff sweep of the hosted demo (IMP-10 to IMP-17); record in [evidence/gate-29a013a.md](evidence/gate-29a013a.md). The full original record is for `dc2fa68b2a6321dfc63ca192d146aad6e978d5e3` ([evidence/gate-dc2fa68.md](evidence/gate-dc2fa68.md)); between the two, application code changed only in `add7619` (IMP-10, IMP-11) and `29a013a`. `b0db403` added container packaging for the hosted demo: `Dockerfile`, `deploy/coolify.compose.yml`, `scripts/{db-provision.ts,container-start.sh,worker-healthcheck.mjs}`, one `package.json` script and a CI job (see "Hosted sandbox demo" below) |
 | Node / pnpm / Next / PostgreSQL | Node 24.22.3, pnpm 10.28.0, Next.js 16.4.6, React 19.3.1, TypeScript 6.0.3, Prisma 7.10.1, PostgreSQL 16.15 (local) and 16.16 (CI), Playwright 1.63.0 with Chromium |
 | Host | Implementation environment: Linux 6.18 container, 4 CPUs, 15 GiB RAM. CI: GitHub Actions `ubuntu-24.04` |
 | Scope offered for review | R1 as defined in documents 01–12: 14 delivered modules, slices S0–S10 |
@@ -24,7 +24,7 @@ a missing entry is not a pass.
 
 ## Setup and execution evidence
 
-Transcript with exit codes and counts: [evidence/gate-dc2fa68.md](evidence/gate-dc2fa68.md).
+Transcripts with exit codes and counts: [evidence/gate-29a013a.md](evidence/gate-29a013a.md) (current) and [evidence/gate-dc2fa68.md](evidence/gate-dc2fa68.md) (original full record). The table shows the current revision where it was re-run.
 Commands are in [docs/RUNBOOK.md](../RUNBOOK.md). Generated logs and Playwright reports are not
 tracked; they are re-created by the commands.
 
@@ -35,10 +35,10 @@ tracked; they are re-created by the commands.
 | Seed and second seed | `pnpm db:seed` twice | first: 29 identities, 6 opening balances; second: 0 and 0 | |
 | App + worker readiness and smoke | `pnpm start`, `pnpm worker:start`, `/api/v1/health/ready`, `pnpm worker:status`, `pnpm smoke` | ready 200; worker alive; smoke passed (13 checks) | The smoke is the first demonstration: two bank administrators, maker, checker, worker, exact balances, replay |
 | Lint and strict typecheck | `pnpm lint`, `pnpm typecheck` | exit 0, 0 warnings | `strict`; no `any`, no `@ts-ignore`, no `eslint-disable` in the repository |
-| Unit tests | `pnpm test:unit` | 225 passed, 0 failed, 0 skipped (11 files) | |
+| Unit tests | `pnpm test:unit` | 242 passed, 0 failed, 0 skipped (16 files) at `29a013a` (225 in 11 files at `dc2fa68`) | |
 | PostgreSQL integration and race tests | `pnpm test:integration` | 59 passed, 0 failed, 0 skipped (10 files) | Real PostgreSQL; requests go through the real dispatcher with real sign-in; races released by a barrier, 20 simultaneous requests for votes and idempotency |
 | Adapter / API contract tests | `pnpm test:contract`, `pnpm openapi:check` | 5 passed; 116 operations, no drift | API contract only. **No adapter contract suite** |
-| End-to-end distinct-person journeys | `pnpm test:e2e --trace off` | 36 passed, 0 skipped, 0 flaky | 18 journeys × English desktop and Arabic 390 px emulation; each actor signs in through the form in their own browser context |
+| End-to-end distinct-person journeys | `pnpm test:e2e` | 44 passed, 0 skipped, 0 flaky, in two consecutive runs at `29a013a` (36 at `dc2fa68`) | 22 journeys × English desktop and Arabic 390 px emulation; each actor signs in through the form in their own browser context. Earlier runs of the same change failed intermittently on P-08 and P-04; causes and fixes are in the evidence file (IMP-15, IMP-16) |
 | Production build/start + worker | `pnpm build`, then the rows above | exit 0 | Journeys and smoke run against the production build with the worker as a separate process |
 | Crash/restart recovery | Worker `SIGKILL`, app stopped, `pnpm smoke --restart-check`; I-17, I-18, I-19 | passed; one debit | Real processes for the restart; injected crash windows on PostgreSQL in I-17 |
 | PWA install/offline/cache/update/device | `tests/e2e/pwa.spec.ts` on the production build | P-01, P-04..P-08, P-10, P-11 passed in emulation | **P-02, P-03, P-12 and device parts of P-09/P-10 not run** |
@@ -74,6 +74,7 @@ Not part of the audited scope; recorded so the reviewer knows it exists (DEC-042
 | `pnpm smoke --base <hosted address>` | Against the hosted demo | passed, 13 checks |
 | Chromium, desktop English and 390 px Arabic, read-only viewer | Against the hosted demo | sign-in works; session cookie `__Secure-…`, `HttpOnly`, `SameSite=Lax`; sandbox label shown; `dir=rtl` in Arabic; service worker active; no horizontal overflow; no client error or 5xx |
 | One-time reset, then state check | Against the hosted demo | Corporate A agreement `DRAFT`, no payments, operating balance LYD 100,000.000; worker healthy, queue empty |
+| Pre-handoff browser sweep: the demo-guide tour by its on-screen labels, then every page reachable by 20 demo people in English desktop and Arabic 390 px (728 page views) | Tour against the hosted demo; crawl against the production build on the end-to-end database | The tour found IMP-10, IMP-11 and guide wording that did not match the screens; the crawl found IMP-12 and IMP-13. Every page view HTTP 200, no horizontal overflow, no client error or failed request. The sweep was an ad hoc browser script kept outside the repository; each finding has a committed regression test |
 
 Running the smoke test from a machine that reaches the internet only through a proxy needs
 `NODE_USE_ENV_PROXY=1` (Node's built-in `fetch` ignores `HTTPS_PROXY` otherwise).
@@ -178,6 +179,14 @@ Defects the implementer found and fixed during implementation (each has a regres
 | IMP-07 | Low (test harness) | Test database teardown failed at random although tests passed | `74bd384` | 6 of 6 clean runs after the fix |
 | IMP-08 | Low (dependency) | One high advisory on a transitive package of the Prisma CLI | `c8581d9` | `pnpm audit` clean |
 | IMP-09 | Process | Commit `158ea60` reported passing unit tests while one failed (check not gated on exit code) | `f95a6d5` | All later results gated on exit codes |
+| IMP-10 | High (credential exposure) | Pressing Enter or clicking *Sign in* before the page's scripts had loaded submitted the sign-in form natively with GET, putting email and password into the address, browser history and access logs. Found on the hosted demo by a pre-handoff sweep | `add7619` | `tests/unit/forms.test.ts`; `tests/e2e/forms.spec.ts` F-01, F-01b |
+| IMP-11 | Low (misleading display) | Company accounts and synthetic recipients shared their last four digits, so the payment review showed source and recipient as the same masked number | `add7619` | Fixture renumbering; all suites pass |
+| IMP-12 | Medium (bilingual display) | Codes and English text where people read words: the audit trail showed 35 action codes, 10 record types and most change-detail fields raw; the products catalogue printed its English limit basis and channels on Arabic pages; payment operations printed failure codes, the lost-answer phase, inquiry results and the service name "worker"; the agreement review listed terms as machine paths (`moduleTerms[1.1].approvalBands[…].checkerCount`) in both languages; an account's opening line repeated its badge in English. Found by the pre-handoff sweep. The longer audit labels then overflowed a 360 px screen by 27 px — caught by P-10 before commit and fixed by capping the label column | `29a013a` | `tests/unit/audit-labels.test.ts`, `tests/unit/catalogue-labels.test.ts`, `tests/unit/terms-diff.test.ts`; E-01 (no term falls back to its path); P-10 |
+| IMP-13 | Low (accessibility) | Every page had the same browser-tab title (WCAG 2.4.2) | `29a013a` | E-11d |
+| IMP-14 | Medium (error handling) | An address edited by hand with a malformed identifier (`/payments/abc`, as the demo guide invites) showed "Something went wrong on our side … quote the support reference" — an internal error — and no page-load error showed a support reference at all. Malformed identifiers now answer "not found" like any record the person cannot see; every page-load error shows a support reference that is also in the log entry | `29a013a` | F-02; `tests/integration/s4-money-movement.test.ts` (API: unknown id 404, malformed id 400 or 404, never 5xx); 14 pages × malformed and unknown id × 2 languages checked by hand-run browser probe: all "not found" |
+| IMP-15 | Medium (installed app) | "Update now" could do nothing: when the browser had already activated the waiting worker during a navigation, the page asked a worker that was already active to skip waiting and never reloaded. Seen as P-08 failing in 2 of 5 full runs; the trace showed the click and no reload | `29a013a` | P-08, passing in every full run after the fix (see the evidence file) |
+| IMP-16 | Low (test harness) | P-04/P-11 could fail with `net::ERR_ABORTED`: the offline page reloads itself when the connection returns and cut the test's next navigation short | `29a013a` | P-04/P-11 |
+| IMP-17 | Low (right-to-left display) | A masked account number in parentheses broke apart across lines in Arabic ("(DEMO-LY-" … "••2002)") | `29a013a` | `tests/unit/format.test.ts`; checked on a 390 px Arabic screenshot |
 
 Open items the implementer already knows about are the named gaps in the status file.
 
