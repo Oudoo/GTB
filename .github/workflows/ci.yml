@@ -92,7 +92,7 @@ jobs:
       - run: pnpm db:local
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e --trace off
+      - run: pnpm test:e2e --trace retain-on-failure
       - name: Keep the journey report when something failed
         if: failure()
         uses: actions/upload-artifact@v4

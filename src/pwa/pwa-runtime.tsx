@@ -16,20 +16,21 @@ export function PwaRuntime() {
   const [hidden, setHidden] = useState(false);
   // True only after THIS tab's person pressed "update now".
   const updateRequested = useRef(false);
+  // Set once this tab has started its reload, so it never reloads twice.
+  const reloading = useRef(false);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
 
     let cancelled = false;
-    let reloading = false;
 
     const onControllerChange = () => {
       // The controller also changes when the worker takes control for the first time and when
       // ANOTHER tab confirmed an update. Neither may reload this page under the person's hands:
       // only an update confirmed here does. A plain GET reload: no request is replayed.
-      if (!updateRequested.current || reloading) return;
-      reloading = true;
+      if (!updateRequested.current || reloading.current) return;
+      reloading.current = true;
       window.location.reload();
     };
 
@@ -76,11 +77,24 @@ export function PwaRuntime() {
     // itself once no page of the old version is left, and a navigation can do that. Asking it
     // to skip waiting would then change nothing and the page would never reload; a plain GET
     // reload shows the new version instead.
-    if (waiting.state !== "installed" || navigator.serviceWorker.controller === waiting) {
+    const reload = () => {
+      if (reloading.current) return;
+      reloading.current = true;
       window.location.reload();
+    };
+    if (waiting.state !== "installed" || navigator.serviceWorker.controller === waiting) {
+      reload();
       return;
     }
     waiting.postMessage({ type: "SKIP_WAITING" });
+    // The switch normally arrives within a second. If it does not (the new version activated
+    // without taking control of this page, or the request was lost), ask once more, then reload
+    // anyway: the person asked to update, and a plain GET reload repeats nothing.
+    window.setTimeout(() => {
+      if (reloading.current) return;
+      if (waiting.state === "installed") waiting.postMessage({ type: "SKIP_WAITING" });
+      window.setTimeout(reload, 3_000);
+    }, 3_000);
   }, [waiting]);
 
   if (!waiting || hidden) return null;

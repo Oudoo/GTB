@@ -288,9 +288,21 @@ test("P-08 a new version waits for the person: no forced reload under an open fo
     await maker.evaluate(() => {
       (window as unknown as { __stillHere?: string }).__stillHere = "before update";
     });
+    // If the reload does not come, say what the service workers were doing (diagnosis of a rare CI failure).
+    const workerState = () =>
+      maker
+        .evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration();
+          const state = (worker: ServiceWorker | null | undefined) => (worker ? worker.state : "none");
+          const banner = document.querySelector('[data-testid="pwa-update"]')?.textContent ?? "no banner";
+          return `installing=${state(registration?.installing)} waiting=${state(registration?.waiting)} active=${state(registration?.active)} controlled-by-active=${navigator.serviceWorker.controller === registration?.active} banner="${banner}"`;
+        })
+        .catch((error: unknown) => `state unavailable: ${String(error).slice(0, 120)}`);
     const reloaded = maker.waitForEvent("load", { timeout: 20_000 });
     await maker.getByTestId("pwa-update").getByRole("button").first().click();
-    await reloaded;
+    await reloaded.catch(async (error: unknown) => {
+      throw new Error(`${String(error)}\nservice workers: ${await workerState()}`);
+    });
     await expect(maker.locator("main#main")).toBeVisible();
     expect(await maker.evaluate(() => (window as unknown as { __stillHere?: string }).__stillHere ?? "reloaded")).toBe("reloaded");
     await controlled(maker);
