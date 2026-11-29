@@ -370,3 +370,71 @@ Amounts are strings of integer minor units (`"125000"` is LYD 125.000). Every cr
 | Integration tests stop with "PostgreSQL is not reachable" | The server is down | Start PostgreSQL (`pnpm db:local` starts a stopped local cluster) |
 | `pnpm test:e2e` says it needs the production build | No build | `pnpm build` |
 | Sign-in is refused after several wrong attempts | Five wrong attempts within 15 minutes lock that address for 15 minutes (the answer is the same whether or not the address exists) | Wait, or use another demo person |
+
+## 13. Hosted demo
+
+A sandbox demo can run on any Docker host from the files in this repository. It was set up on the
+product owner's own server through Coolify at their request; it is a demonstration, not a
+production deployment, and it stays in sandbox mode with synthetic data.
+
+**What runs.** `deploy/coolify.compose.yml` starts three containers from one image (`Dockerfile`):
+
+| Service | What it does |
+|---|---|
+| `db` | PostgreSQL 16, reachable only inside the stack, data on a volume |
+| `app` | The web application. On every start: `pnpm db:provision` (roles, database), `pnpm db:migrate`, `pnpm db:seed` (creates nothing the second time), then serves on port 3000 |
+| `worker` | Posts approved payments and runs jobs. Runtime database role only; healthy only while its loop reports heartbeats |
+
+No port is published. A reverse proxy (Coolify's Traefik) terminates HTTPS and forwards to
+`app:3000`. HTTPS is required: sign-in cookies and installing the app depend on it.
+
+**Variables** (set in Coolify as runtime-only values, never committed):
+
+| Name | Value |
+|---|---|
+| `APP_BASE_URL` | The public `https://` address |
+| `DB_SUPERUSER_PASSWORD`, `DB_OWNER_PASSWORD`, `DB_APP_PASSWORD` | Random, letters and digits only (they go into connection URLs) |
+| `AUTH_SECRET` | At least 32 random characters |
+| `DATA_ENCRYPTION_KEY` | 32 random bytes, base64 |
+| `DEMO_PASSWORD` | Shared password of the demo people, 12 characters or more. It is applied when the demo data is created; changing it later needs a reset (below) |
+| `DEMO_RESET_TOKEN` | Empty normally. See "Reset" |
+
+**In Coolify.** New project → new resource → public repository, build pack *Docker Compose*, base
+directory `/deploy`, compose file `/coolify.compose.yml`; set the domain of service `app` to the
+public address with `:3000` appended (the port only tells the proxy where to forward); fill in the
+variables with "build variable" switched off; deploy. A redeploy keeps the database and the stored
+files.
+
+**Any other Docker host.** Put the variables in `deploy/.env` and run:
+
+```bash
+docker compose -f deploy/coolify.compose.yml up -d --build --wait
+```
+
+Then put your own HTTPS reverse proxy in front of `app:3000`. CI runs exactly this stack and the
+smoke test inside it (job "container stack").
+
+**Check it.** `https://<address>/api/v1/health/ready` answers `ready`. With the demo password in
+`DEMO_PASSWORD`, the business smoke test runs against any address:
+
+```bash
+pnpm smoke --base https://<address>
+```
+
+It activates the first company's agreement if needed and makes one LYD 125.000 payment, so run a
+reset afterwards if the demo should start from a clean state.
+
+**Reset.** Set `DEMO_RESET_TOKEN` to a value it has not had before (for example the date) and
+redeploy or restart `app`. On start the sandbox database and all stored files are dropped and
+rebuilt from the seed — once: the value is remembered, so later restarts with the same value
+change nothing. Everything testers created is gone, daily limits are fresh and the first
+company's agreement is a draft again. The command refuses unless the mode is sandbox, the demo
+seed is on and the database name ends in `_demo`, `_dev` or `_test`.
+
+**Take it offline.** Stop or delete the resource in Coolify. Deleting it with its volumes removes
+the data. Remove the DNS record of the address when it is no longer needed.
+
+**What testers should know.** [DEMO-GUIDE.md](DEMO-GUIDE.md).
+
+**Limits of this setup.** One server, no backups configured, no monitoring beyond container
+health, one shared demo password. Fine for a demonstration; none of it is how a bank would run it.
