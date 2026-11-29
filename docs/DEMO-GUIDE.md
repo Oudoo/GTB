@@ -42,40 +42,57 @@ The full list is in the [runbook](RUNBOOK.md#4-demo-people).
 
 ## Ten-minute tour: one payment, five people
 
-1. **`bank.maker`** → Corporates → *Qarib Trading Demo* → Agreement → *Propose first agreement* →
-   submit. A company cannot do anything until its signed agreement is in force.
-2. Still `bank.maker`: open Approvals — you cannot approve your own proposal.
-3. **`bank.checker`** → Approvals → open it → approve. The agreement is now in force.
-4. **`a.maker`** → Payments → *New payment*: source *Operating*, beneficiary *Tripoli Office
-   Supplies Demo*, method *instant* (the default; ACH only runs Sunday to Thursday 08:00–14:00
-   Tripoli time), amount `125.000`, any purpose. The review shows LYD 125.000 + fee LYD 0.500 =
-   total LYD 125.500, one approval needed. Submit. Note: the maker has no approve button.
-5. **`a.checker1`** → Approvals → open it: recipient, amount and fee exactly as submitted. Approve.
-6. Within seconds the payment shows *Settled*. As `a.maker`: Accounts → *Operating* — the balance
-   is LYD 125.500 lower with a payment line and a fee line; Limits — used today rose by LYD 125.000.
-7. **`a.admin`** → Audit → search the payment reference: who did what, in order.
+Names in **bold** are the buttons and links exactly as they appear on screen.
 
-If step 1 says the agreement is already in force, someone ran the tour before you — continue from
-step 4, or use *Propose revision* to see the same two-person control.
+1. **`bank.maker`** → **Corporates** → in the *Qarib Trading Demo* row, **Open agreement** →
+   **Propose first agreement**. The form is pre-filled from the company's segment template. Under
+   *Signed evidence (simulated)* type any **Evidence reference** (for example `SIM-SIGN-001`),
+   write a **Reason for this revision**, then **Propose for approval**. A company cannot do anything
+   until its signed agreement is in force.
+2. Still `bank.maker`: **Review revision** opens the proposal — but there is no **Approve** button.
+   Nobody approves their own proposal.
+3. **`bank.checker`** → **Governance approvals** → **Review** → **Approve**. The agreement is now
+   in force.
+4. **`a.maker`** → **Payments** → **New payment**, five steps with **Continue** between them:
+   *Source* — the Operating account; *Recipient* — *Tripoli Office Supplies Demo* (the name check
+   shows it matched; *Instant transfer* is the default — ACH only runs Sunday to Thursday,
+   08:00–14:00 Tripoli time); *Details* — amount `125.000` and any purpose; *Review* — LYD 125.000
+   plus fee LYD 0.500, total LYD 125.500, one checker must approve; *Submit* — **Submit for
+   approval**. The maker gets no **Approve** button.
+5. **`a.checker1`** → **Approvals** → **Review**: the recipient, amount and fee exactly as
+   submitted → **Approve**.
+6. Within seconds the payment shows *Settled*. As `a.maker`: **Accounts** → the Operating account
+   is LYD 125.500 lower, with a payment line and a fee line under the same reference; **Limits and
+   usage** — used today rose by LYD 125.000 (fees do not count toward limits).
+7. **`a.admin`** → **Audit trail** → search the payment reference (`PAY-QTD-…`): who did what, in
+   order.
+
+If step 1 offers **Propose revision** instead, someone ran the tour before you: the agreement is
+already in force. Continue from step 4, or propose a revision to see the same two-person control.
 
 ## More to try
 
-- **Two approvers:** as `a.treasurer` pay LYD 2,500. One approval is not enough from LYD 2,000.
-- **Lost answer from the bank:** pay *Response Lost Logistics Demo*. The payment shows "Result
-  being checked" and is not retried; `ops` → Operations → *Inquire* settles it with one debit.
-- **Bulk file:** `a.maker` → Batches → download the template, upload a few rows with one bad
-  amount. Invalid rows must be excluded explicitly; a checker approves the total; failed rows can
-  be retried as a new batch.
-- **Payroll privacy:** `a.payroll` uploads a salary file and sees every line. `a.checker1` approves
-  the total and never sees a name or a salary — not on the page, not in the statement, not in a file.
-- **Branch deposit:** `teller1` → Teller: company *Qarib Trading Demo*, customer code `CUST-001`,
-  cash above LYD 2,000 → `manager1` must approve → receipt. A cheque credits only after `ops`
-  clears it in the Simulator.
-- **Arabic and phone:** change `/en` to `/ar`, or open the link on a phone.
-- **Clock and outages:** `ops` → Simulator can move the sandbox clock forward (ACH cut-off is
-  14:00 Tripoli time, Sunday to Thursday) and switch the simulated core offline. The clock and the
-  switches are shared by everyone using the demo, and the clock cannot be moved back except by a
-  reset — tell the others before you use them, and switch the core back on afterwards.
+- **Two approvers:** as `a.treasurer`, pay LYD 2,500. From LYD 2,000 one approval is not enough —
+  `a.checker1` and `a.checker2` must both approve.
+- **Lost answer from the bank:** pay *Response Lost Logistics Demo*. The payment shows "Result being
+  checked" and is never retried blindly; `ops` → **Payment operations** → open it → **Inquire with
+  the core** settles it with exactly one debit.
+- **Bulk file:** `a.maker` → **Bulk transfers** → **Upload a bulk file** → **Download CSV
+  template**; upload a few rows with one bad amount → **Upload and validate**. Invalid rows are left
+  out only after you confirm it; a checker approves the total; failed rows can be retried as a new
+  batch.
+- **Payroll privacy:** `a.payroll` → **Payroll** → **Upload a payroll file** sees every line.
+  `a.checker1` approves the total and never sees a name or a salary — not on the page, not in the
+  statement, not in a file.
+- **Branch deposit:** `teller1` → **Teller deposits**: company *Qarib Trading Demo*, customer code
+  `CUST-001`, cash above LYD 2,000 → **Capture deposit** → `manager1` → **Branch approvals** must
+  approve → receipt. A cheque is credited only after `ops` clears it in **Sandbox simulator**.
+- **Arabic and phone:** switch the language to العربية, or change `/en` to `/ar` in the address;
+  open the same link on a phone.
+- **Clock and outages:** `ops` → **Sandbox simulator** can move the sandbox clock forward (ACH
+  cut-off is 14:00 Tripoli time, Sunday to Thursday) and switch the simulated core offline. The
+  clock and the switches are shared by everyone using the demo, and the clock cannot be moved back
+  except by a reset — tell the others before you use them, and switch the core back on afterwards.
 
 ## Worth trying to break
 

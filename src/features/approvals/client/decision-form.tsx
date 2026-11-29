@@ -58,7 +58,7 @@ export function DecisionForm({
       {command.unknownOutcome ? <Callout tone="warning" role="status">{t("common.offline.resultChecking")}</Callout> : null}
 
       {mode === "reject" ? (
-        <form
+        <form method="post"
           className="flex flex-col gap-3"
           onSubmit={async (event) => {
             event.preventDefault();

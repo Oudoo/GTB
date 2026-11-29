@@ -65,12 +65,12 @@ export const CORPORATES = {
 export type CorporateKey = keyof typeof CORPORATES;
 
 export const ACCOUNTS = {
-  A_OPERATING: { id: fixtureUuid("account:A:operating"), corporate: "A", ref: "DEMO-LY-000001", name: "Operating account", nameAr: "الحساب الجاري التشغيلي", kind: "OPERATING", opening: lyd(100_000) },
-  A_PAYROLL: { id: fixtureUuid("account:A:payroll"), corporate: "A", ref: "DEMO-LY-000002", name: "Payroll account", nameAr: "حساب الرواتب", kind: "PAYROLL", opening: lyd(50_000) },
-  A_SAVINGS: { id: fixtureUuid("account:A:savings"), corporate: "A", ref: "DEMO-LY-000003", name: "Savings account", nameAr: "حساب الادخار", kind: "SAVINGS", opening: lyd(25_000) },
-  B_OPERATING: { id: fixtureUuid("account:B:operating"), corporate: "B", ref: "DEMO-LY-000011", name: "Operating account", nameAr: "الحساب الجاري التشغيلي", kind: "OPERATING", opening: lyd(20_000) },
-  B_SAVINGS: { id: fixtureUuid("account:B:savings"), corporate: "B", ref: "DEMO-LY-000012", name: "Reserve account", nameAr: "حساب الاحتياطي", kind: "SAVINGS", opening: lyd(5_000) },
-  C_OPERATING: { id: fixtureUuid("account:C:operating"), corporate: "C", ref: "DEMO-LY-100001", name: "Operating account", nameAr: "الحساب الجاري التشغيلي", kind: "OPERATING", opening: lyd(10_000) },
+  A_OPERATING: { id: fixtureUuid("account:A:operating"), corporate: "A", ref: "DEMO-LY-001001", name: "Operating account", nameAr: "الحساب الجاري التشغيلي", kind: "OPERATING", opening: lyd(100_000) },
+  A_PAYROLL: { id: fixtureUuid("account:A:payroll"), corporate: "A", ref: "DEMO-LY-001002", name: "Payroll account", nameAr: "حساب الرواتب", kind: "PAYROLL", opening: lyd(50_000) },
+  A_SAVINGS: { id: fixtureUuid("account:A:savings"), corporate: "A", ref: "DEMO-LY-001003", name: "Savings account", nameAr: "حساب الادخار", kind: "SAVINGS", opening: lyd(25_000) },
+  B_OPERATING: { id: fixtureUuid("account:B:operating"), corporate: "B", ref: "DEMO-LY-002001", name: "Operating account", nameAr: "الحساب الجاري التشغيلي", kind: "OPERATING", opening: lyd(20_000) },
+  B_SAVINGS: { id: fixtureUuid("account:B:savings"), corporate: "B", ref: "DEMO-LY-002002", name: "Reserve account", nameAr: "حساب الاحتياطي", kind: "SAVINGS", opening: lyd(5_000) },
+  C_OPERATING: { id: fixtureUuid("account:C:operating"), corporate: "C", ref: "DEMO-LY-003001", name: "Operating account", nameAr: "الحساب الجاري التشغيلي", kind: "OPERATING", opening: lyd(10_000) },
 } as const;
 
 export type AccountKey = keyof typeof ACCOUNTS;

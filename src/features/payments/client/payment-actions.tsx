@@ -44,7 +44,7 @@ export function PaymentActions({
         ) : null}
       </div>
       {cancelling ? (
-        <form
+        <form method="post"
           className="flex flex-col gap-3 rounded-lg border border-border p-3"
           onSubmit={async (event) => {
             event.preventDefault();

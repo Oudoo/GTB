@@ -32,7 +32,7 @@ export function EmployeeAddForm() {
   const [accountReference, setAccountReference] = useState("");
   const [saved, setSaved] = useState<Saved | null>(null);
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="employee-add-form"
       onSubmit={async (event) => {
@@ -90,7 +90,7 @@ export function EmployeeEditForm({ employee }: { employee: { id: string; employe
   };
   const id = `edit-${employee.id}`;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-3"
       onSubmit={async (event) => {
         event.preventDefault();

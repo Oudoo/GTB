@@ -19,7 +19,7 @@ export function ReportRequestForm({ accounts, today, canDeposits, locale }: { ac
   const [language, setLanguage] = useState<"en" | "ar">(locale);
   const effectiveFormat = type === "DEPOSIT_SUMMARY" ? "CSV" : format;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="report-request-form"
       onSubmit={async (event) => {

@@ -6,6 +6,7 @@ import { Field, Input, describe } from "@/components/ui/form";
 import { Button, Callout } from "@/components/ui/primitives";
 import { useRouter } from "@/i18n/navigation";
 import { api } from "@/lib/api-client";
+import { useHydrated } from "@/lib/use-hydrated";
 
 type Failure = "invalid" | "throttled" | "unavailable";
 
@@ -14,6 +15,8 @@ export function LoginForm() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
+  // Until the page is interactive the button stays disabled, so an early click or Enter does nothing.
+  const hydrated = useHydrated();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,7 +38,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+    <form method="post" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
       {failure ? (
         <Callout tone={failure === "invalid" ? "danger" : "warning"} role="alert" testId="login-error">
           {t(failure)}
@@ -47,7 +50,7 @@ export function LoginForm() {
       <Field id="password" label={t("password")} required>
         <Input {...describe("password", {})} name="password" type="password" autoComplete="current-password" dir="ltr" required />
       </Field>
-      <Button type="submit" disabled={pending} aria-busy={pending} data-testid="sign-in">
+      <Button type="submit" disabled={!hydrated || pending} aria-busy={pending} data-testid="sign-in">
         {pending ? t("submitting") : t("submit")}
       </Button>
     </form>

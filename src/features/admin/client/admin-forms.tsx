@@ -49,7 +49,7 @@ export function UserChangeForm({ mode, accounts, member }: { mode: "invite" | "c
     setRights({ ...rights, [accountId]: next });
   };
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid={`${prefix}-form`}
       onSubmit={async (event) => {
@@ -152,7 +152,7 @@ export function MemberStatusForm({ membershipId, version, suspended, name }: { m
   const reasonValid = reason.trim().length >= 3 && reason.trim().length <= 500;
   const id = `status-${membershipId}`;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-3"
       data-testid={`${id}-form`}
       onSubmit={async (event) => {
@@ -206,7 +206,7 @@ export function InvitationAcceptForm({ token, existingIdentity }: { token: strin
     );
   }
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="invite-accept-form"
       onSubmit={async (event) => {

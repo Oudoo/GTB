@@ -44,7 +44,7 @@ export function CredentialCreateForm({ accounts }: { accounts: Array<{ id: strin
   const expiresInDays = Number.parseInt(days, 10);
   const valid = name.trim().length >= 3 && scopes.size > 0 && Number.isInteger(expiresInDays) && expiresInDays >= 1 && expiresInDays <= 90;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="credential-create-form"
       onSubmit={async (event) => {
@@ -99,7 +99,7 @@ export function WebhookCreateForm() {
   const [secret, setSecret] = useState<string | null>(null);
   const valid = url.trim().length >= 10 && events.size > 0;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="webhook-create-form"
       onSubmit={async (event) => {

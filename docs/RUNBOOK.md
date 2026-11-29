@@ -157,7 +157,8 @@ There is no "log in as role" switch: sign out and sign in as another person. Add
 
 Seeded state: Corporate A has a **draft** agreement (so the first step is a real activation by two
 people); Corporate B is active; Corporate C has none. Corporate A's operating account
-`DEMO-LY-000001` starts at LYD 100,000.000, payroll LYD 50,000.000, savings LYD 25,000.000.
+`DEMO-LY-001001` starts at LYD 100,000.000, payroll (`DEMO-LY-001002`) LYD 50,000.000, savings
+(`DEMO-LY-001003`) LYD 25,000.000.
 
 ## 5. Walkthrough: one complete payment with distinct people
 

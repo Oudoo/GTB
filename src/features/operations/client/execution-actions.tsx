@@ -55,7 +55,7 @@ export function RepairForm({ executionId }: { executionId: string }) {
   const valid = reason.trim().length >= 3 && reason.trim().length <= 500;
   const showError = reason.length > 0 && !valid;
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="repair-form"
       onSubmit={async (event) => {

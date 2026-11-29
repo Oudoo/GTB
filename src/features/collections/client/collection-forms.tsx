@@ -30,7 +30,7 @@ export function CustomerAddForm() {
   const [values, setValues] = useState(empty);
   const set = (key: keyof typeof empty) => (event: { target: { value: string } }) => setValues({ ...values, [key]: event.target.value });
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="customer-add-form"
       onSubmit={async (event) => {
@@ -105,7 +105,7 @@ export function InvoiceAddForm({ customerId }: { customerId: string }) {
   const [dueDate, setDueDate] = useState("");
   const minor = lydMinor(amount);
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="invoice-add-form"
       onSubmit={async (event) => {
@@ -150,7 +150,7 @@ export function AllocateForm({ invoices, deposits }: { invoices: Array<{ id: str
   const [amount, setAmount] = useState("");
   const minor = lydMinor(amount);
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="allocate-form"
       onSubmit={async (event) => {

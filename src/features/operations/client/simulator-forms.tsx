@@ -26,7 +26,7 @@ export function ClockForm() {
   const value = Number.parseInt(minutes, 10);
   const valid = /^\d{1,5}$/.test(minutes) && value >= 1 && value <= 86_400 && reason.trim().length >= 3;
   return (
-    <form
+    <form method="post"
       className="flex flex-wrap items-end gap-3"
       onSubmit={async (event) => {
         event.preventDefault();
@@ -74,7 +74,7 @@ export function FaultForm() {
   const [reason, setReason] = useState("");
   const valid = /^AQ[0-9A-F]{32}A\d{1,2}$/.test(reference.trim().toUpperCase()) && reason.trim().length >= 3;
   return (
-    <form
+    <form method="post"
       className="flex flex-wrap items-end gap-3"
       onSubmit={async (event) => {
         event.preventDefault();
@@ -126,7 +126,7 @@ export function OverlayForm({ defaultDate }: { defaultDate: string }) {
   }
   const valid = Boolean(date) && reference.trim().length >= 4 && reason.trim().length >= 3 && (kind !== "AMOUNT_OVERRIDE" || amountMinor !== null);
   return (
-    <form
+    <form method="post"
       className="flex flex-wrap items-end gap-3"
       onSubmit={async (event) => {
         event.preventDefault();

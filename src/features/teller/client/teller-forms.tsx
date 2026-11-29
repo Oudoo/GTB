@@ -51,7 +51,7 @@ export function TellerCaptureForm({ corporates, branchId, locale }: { corporates
 
   if (!lookup) {
     return (
-      <form
+      <form method="post"
         className="flex flex-col gap-4"
         data-testid="teller-lookup-form"
         onSubmit={async (event) => {
@@ -99,7 +99,7 @@ export function TellerCaptureForm({ corporates, branchId, locale }: { corporates
   }
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="teller-capture-form"
       onSubmit={async (event) => {

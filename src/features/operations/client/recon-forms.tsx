@@ -16,7 +16,7 @@ export function StartRunForm({ defaultDate, maxDate }: { defaultDate: string; ma
   const command = useCommand();
   const [date, setDate] = useState(defaultDate);
   return (
-    <form
+    <form method="post"
       className="flex flex-wrap items-end gap-3"
       onSubmit={async (event) => {
         event.preventDefault();
@@ -59,7 +59,7 @@ export function ResolutionForm({ breakId }: { breakId: string }) {
     );
   }
   return (
-    <form
+    <form method="post"
       className="flex w-full flex-col gap-3 rounded-lg border border-border p-3"
       onSubmit={async (event) => {
         event.preventDefault();

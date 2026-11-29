@@ -41,7 +41,7 @@ export function BatchUploadForm({ kind, accounts, basePath }: { kind: Kind; acco
   const scheduleValid = mode === "IMMEDIATE" || (executeAt !== "" && !Number.isNaN(new Date(executeAt).getTime()));
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="batch-upload-form"
       onSubmit={async (event) => {
@@ -155,7 +155,7 @@ export function AcceptRowsForm({
   const ready = selected.length > 0 && (notValid === 0 || confirmInvalid) && (!needsAck || ackWarnings);
 
   return (
-    <form
+    <form method="post"
       className="flex flex-col gap-4"
       data-testid="accept-rows-form"
       onSubmit={async (event) => {
@@ -287,7 +287,7 @@ export function BatchActions({
         </div>
       ) : null}
       {actions.cancel && cancelling ? (
-        <form
+        <form method="post"
           className="flex flex-col gap-3 rounded-lg border border-border p-3"
           onSubmit={async (event) => {
             event.preventDefault();
