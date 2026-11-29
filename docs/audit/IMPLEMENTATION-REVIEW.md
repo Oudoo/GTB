@@ -15,7 +15,7 @@ a missing entry is not a pass.
 | Implementer | Claude (Anthropic), in a cloud session on branch `claude/sweet-knuth-tetgjn`, pull request [Oudoo/GTB#1](https://github.com/Oudoo/GTB/pull/1) |
 | Independent reviewer | Pending (Codex) |
 | Evidence date | 2026-11-27 (UTC) |
-| Tested code revision | `dc2fa68b2a6321dfc63ca192d146aad6e978d5e3`. Later commits on the branch change documentation only (`git diff --stat dc2fa68 HEAD` lists files under `docs/` and `README.md` only) |
+| Tested code revision | `dc2fa68b2a6321dfc63ca192d146aad6e978d5e3`. Application code (`src/`, `worker/`, `prisma/`) is unchanged after it (`git diff --stat dc2fa68 HEAD -- src worker prisma` is empty). Later commits add documentation and, in `b0db403`, container packaging for a hosted demo: `Dockerfile`, `deploy/coolify.compose.yml`, `scripts/{db-provision.ts,container-start.sh,worker-healthcheck.mjs}`, one `package.json` script and a CI job (see "Hosted sandbox demo" below) |
 | Node / pnpm / Next / PostgreSQL | Node 24.22.3, pnpm 10.28.0, Next.js 16.4.6, React 19.3.1, TypeScript 6.0.3, Prisma 7.10.1, PostgreSQL 16.15 (local) and 16.16 (CI), Playwright 1.63.0 with Chromium |
 | Host | Implementation environment: Linux 6.18 container, 4 CPUs, 15 GiB RAM. CI: GitHub Actions `ubuntu-24.04` |
 | Scope offered for review | R1 as defined in documents 01–12: 14 delivered modules, slices S0–S10 |
@@ -60,6 +60,23 @@ Searches run on the tracked tree at the tested revision (a hit is a lead, not a 
 | `rejectUnauthorized`, `NODE_TLS_REJECT_UNAUTHORIZED`, auth-bypass flags | 0 |
 | Private keys; `.env`; files under `storage/` tracked by Git | 0 |
 | Literal passwords, secrets, tokens | Synthetic test values in `tests/` only |
+
+## Hosted sandbox demo (after the handoff, at the product owner's request)
+
+Not part of the audited scope; recorded so the reviewer knows it exists (DEC-042).
+
+| Check | Where | Result |
+|---|---|---|
+| Image build, stack start (db, app, worker healthy), smoke test inside the stack | CI job "container stack", run [#8](https://github.com/Oudoo/GTB/actions/runs/46201050034) on `b0db403` | success |
+| New `DEMO_RESET_TOKEN` rebuilds the data once; the same value does not | same job | success (the agreement is proposed again after the reset; "already in force" after a restart with the same value) |
+| `pnpm db:provision` create / repeat / reset once per token / refusal outside `_demo`, `_dev`, `_test` | Local PostgreSQL with a temporary superuser and fresh roles, then `db:migrate` and `db:seed` | as expected; second seed created nothing |
+| Deployment on the product owner's server through Coolify (separate project; address and password kept out of this public repository) | `da47370` (application code identical to `dc2fa68`) | HTTPS with a Let's Encrypt certificate; `/api/v1/health/ready` ready |
+| `pnpm smoke --base <hosted address>` | Against the hosted demo | passed, 13 checks |
+| Chromium, desktop English and 390 px Arabic, read-only viewer | Against the hosted demo | sign-in works; session cookie `__Secure-…`, `HttpOnly`, `SameSite=Lax`; sandbox label shown; `dir=rtl` in Arabic; service worker active; no horizontal overflow; no client error or 5xx |
+| One-time reset, then state check | Against the hosted demo | Corporate A agreement `DRAFT`, no payments, operating balance LYD 100,000.000; worker healthy, queue empty |
+
+Running the smoke test from a machine that reaches the internet only through a proxy needs
+`NODE_USE_ENV_PROXY=1` (Node's built-in `fetch` ignores `HTTPS_PROXY` otherwise).
 
 ## Requirement evidence map
 

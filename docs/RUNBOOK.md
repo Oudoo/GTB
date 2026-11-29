@@ -421,6 +421,9 @@ smoke test inside it (job "container stack").
 pnpm smoke --base https://<address>
 ```
 
+Behind an outbound proxy, add `NODE_USE_ENV_PROXY=1` in front: Node's built-in `fetch` otherwise
+ignores `HTTPS_PROXY`.
+
 It activates the first company's agreement if needed and makes one LYD 125.000 payment, so run a
 reset afterwards if the demo should start from a clean state.
 
