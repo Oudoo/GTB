@@ -20,10 +20,12 @@ const byId = new Map(items.map((item) => [item.operationId, item]));
  * - the caller's own session and own alerts;
  * - dashboards, which only aggregate what the caller's other permissions already allow;
  * - approvals, where the required permission depends on the proposal class and is enforced per
- *   proposal in the approval service (visibility 404, eligibility 403, own proposal 403).
+ *   proposal in the approval service (visibility 404, eligibility 403, own proposal 403);
+ * - the sandbox tester choosing whom to act as (DEC-044): only the tester identity, only in
+ *   sandbox mode, 404 to anyone else; the access then used is the chosen person's own.
  * Adding an operation here is a security decision, not a convenience.
  */
-const NO_PERMISSION_NEEDED = new Set(["getSession", "selectSessionContext", "getDashboard", "getBankOverview", "listApprovals", "getApproval", "approveProposal", "rejectProposal", "listNotifications", "markNotificationRead"]);
+const NO_PERMISSION_NEEDED = new Set(["getSession", "selectSessionContext", "getDashboard", "getBankOverview", "listApprovals", "getApproval", "approveProposal", "rejectProposal", "listNotifications", "markNotificationRead", "listTesterPeople", "testAs"]);
 
 describe("OpenAPI contract", () => {
   it("documents every registered operation exactly once", () => {

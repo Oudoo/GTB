@@ -113,6 +113,8 @@ model AuditEvent {
   actorPersonId     String?        @db.Uuid
   actorCredentialId String?        @db.Uuid
   actorService      String?
+  /// The sandbox tester behind an action taken as a demo person (DEC-044); NULL otherwise.
+  testerPersonId    String?        @db.Uuid
   action            String
   targetType        String
   targetId          String?

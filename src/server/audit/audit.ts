@@ -35,6 +35,8 @@ export async function writeAudit(db: DbOrTx, ctx: AuthContext, input: AuditInput
       actorPersonId: principal.kind === "person" ? principal.personId : null,
       actorCredentialId: principal.kind === "credential" ? principal.credentialId : null,
       actorService: principal.kind === "service" ? principal.service : null,
+      // An action taken by the sandbox tester as a demo person names both (DEC-044).
+      testerPersonId: principal.kind === "person" ? (principal.tester?.personId ?? null) : null,
       action: input.action,
       targetType: input.targetType,
       targetId: input.targetId ?? null,
@@ -58,7 +60,8 @@ export type SecurityEventInput = {
     | "PERMISSION_DENIED"
     | "TOKEN_REJECTED"
     | "QUOTA_EXCEEDED"
-    | "SESSION_REVOKED";
+    | "SESSION_REVOKED"
+    | "TESTER_ACTING_AS";
   identifierHash?: string | null;
   personId?: string | null;
   bankId?: string | null;

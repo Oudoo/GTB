@@ -14,7 +14,7 @@ import { createDb, type Db } from "@/server/db/client";
 import { makeDeps, type Deps, type RuntimeSettings } from "@/server/deps";
 import { drainJobs } from "@/server/jobs/runner";
 import { demoAgreementProposal } from "@/server/seed/demo";
-import { CORPORATES, PEOPLE, TEST_NOW, type CorporateKey } from "@/server/seed/fixtures";
+import { CORPORATES, PEOPLE, TESTER, TEST_NOW, type CorporateKey } from "@/server/seed/fixtures";
 import { dropDatabase } from "./drop-database";
 
 export const ORIGIN = "http://localhost:3000";
@@ -53,6 +53,8 @@ export class Actor {
   constructor(
     private readonly world: World,
     readonly key: string,
+    /** Dispatch with other dependencies (e.g. another deployment mode) than the world's. */
+    private readonly depsOverride?: Deps,
   ) {}
 
   async request<T = unknown>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown, options: RequestOptions = {}): Promise<ApiResult<T>> {
@@ -77,7 +79,7 @@ export class Actor {
     const response = await dispatch(
       getRegistry(),
       new Request(`${ORIGIN}/api/v1${path}`, { method, headers, ...(payload !== undefined ? { body: payload } : {}) }),
-      this.world.deps,
+      this.depsOverride ?? this.world.deps,
     );
     const setCookies = response.headers.getSetCookie();
     if (setCookies.length > 0) {
@@ -139,7 +141,7 @@ export class World {
 
   /** Always performs a new sign-in (a second browser session of the same person). */
   async signIn(key: string, password = TEST_PASSWORD): Promise<Actor> {
-    const person = PEOPLE.find((entry) => entry.key === key);
+    const person = key === TESTER.key ? TESTER : PEOPLE.find((entry) => entry.key === key);
     if (!person) throw new Error(`Unknown fixture person ${key}`);
     const actor = new Actor(this, key);
     const response = await actor.post("/session/login", { email: person.email, password }, { idempotencyKey: null });

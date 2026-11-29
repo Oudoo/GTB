@@ -101,6 +101,12 @@ export async function AuditTrail({ page, basePath, searchParams }: { page: Works
       cell: (event) => (
         <>
           <bdi>{actorText(event)}</bdi>
+          {event.actor.tester ? (
+            // Taken by the sandbox tester acting as this person: both names are part of the record (DEC-044).
+            <span className="block text-sm text-muted" data-testid="audit-tester">
+              {t("audit.viaTester", { name: event.actor.tester })}
+            </span>
+          ) : null}
           {bank && event.corporate ? <span className="block text-sm text-muted"><bdi>{locale === "ar" ? event.corporate.nameAr : event.corporate.name}</bdi></span> : null}
         </>
       ),

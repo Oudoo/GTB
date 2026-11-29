@@ -1,13 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import { Callout, SandboxPill } from "@/components/ui/primitives";
 import { WorkspaceChooser } from "@/features/auth/client/workspace-chooser";
+import { TesterBar } from "@/features/shell/app-shell";
 import { SignOutButton } from "@/features/shell/client/shell-client";
+import { redirect } from "@/i18n/navigation";
 import { requireSession } from "@/server/page";
 
 export default async function SelectWorkspacePage({ params }: { params: Promise<{ locale: string }> }) {
   const { session, locale } = await requireSession((await params).locale);
+  // The sandbox tester first chooses whom to act as (DEC-044).
+  if (session.tester?.choosing) redirect({ href: "/test-as", locale });
   const t = await getTranslations({ locale });
   const arabic = locale === "ar";
+  const personName = arabic ? (session.person.nameAr ?? session.person.name) : session.person.name;
   const options = session.memberships.map((membership) => ({
     id: membership.id,
     kind: membership.kind,
@@ -21,6 +26,8 @@ export default async function SelectWorkspacePage({ params }: { params: Promise<
   }));
 
   return (
+    <>
+    {session.tester ? <TesterBar name={personName} label={t("auth.tester.bar", { name: personName })} switchLabel={t("auth.tester.switch")} /> : null}
     <div className="pt-safe pb-safe mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center gap-5 px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl">{t("nav.context.choose")}</h1>
@@ -32,5 +39,6 @@ export default async function SelectWorkspacePage({ params }: { params: Promise<
         <SignOutButton className="border border-border" />
       </div>
     </div>
+    </>
   );
 }

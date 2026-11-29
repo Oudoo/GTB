@@ -45,7 +45,8 @@ export type AuditQuery = z.infer<typeof auditQuerySchema>;
 export type AuditEventView = {
   id: string;
   at: string;
-  actor: { kind: "PERSON" | "CREDENTIAL" | "SERVICE" | "BANK"; name: string | null };
+  /** `tester`: the sandbox tester who acted as this person (DEC-044), or null. */
+  actor: { kind: "PERSON" | "CREDENTIAL" | "SERVICE" | "BANK"; name: string | null; tester: string | null };
   action: string;
   target: { type: string; id: string | null; label: string | null };
   corporate: { id: string; name: string; nameAr: string } | null;
@@ -181,7 +182,8 @@ export async function listAuditEvents(deps: Deps, ctx: AuthContext, query: Audit
   const page = rows.slice(0, limit);
 
   const personIds = [...new Set(page.map((row) => row.actorPersonId).filter((id): id is string => id !== null))];
-  const people = await deps.db.person.findMany({ where: { id: { in: personIds } }, select: { id: true, name: true } });
+  const testerIds = [...new Set(page.map((row) => row.testerPersonId).filter((id): id is string => id !== null))];
+  const people = await deps.db.person.findMany({ where: { id: { in: [...personIds, ...testerIds] } }, select: { id: true, name: true } });
   const names = new Map(people.map((person) => [person.id, person.name]));
   // For a corporate reader a name is shown only for members of that corporate.
   const members = scope.corporateReader
@@ -202,12 +204,13 @@ export async function listAuditEvents(deps: Deps, ctx: AuthContext, query: Audit
 
   const items: AuditEventView[] = page.map((row) => {
     let actor: AuditEventView["actor"];
+    const tester = row.testerPersonId ? (names.get(row.testerPersonId) ?? null) : null;
     if (row.actorKind === "PERSON" && row.actorPersonId) {
-      actor = members && !members.has(row.actorPersonId) ? { kind: "BANK", name: null } : { kind: "PERSON", name: names.get(row.actorPersonId) ?? null };
+      actor = members && !members.has(row.actorPersonId) ? { kind: "BANK", name: null, tester } : { kind: "PERSON", name: names.get(row.actorPersonId) ?? null, tester };
     } else if (row.actorKind === "CREDENTIAL") {
-      actor = { kind: "CREDENTIAL", name: row.actorCredentialId ? (credentialNames.get(row.actorCredentialId) ?? null) : null };
+      actor = { kind: "CREDENTIAL", name: row.actorCredentialId ? (credentialNames.get(row.actorCredentialId) ?? null) : null, tester: null };
     } else {
-      actor = { kind: "SERVICE", name: row.actorService };
+      actor = { kind: "SERVICE", name: row.actorService, tester: null };
     }
     const corporate = row.corporateId ? corporateById.get(row.corporateId) : undefined;
     return {

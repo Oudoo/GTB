@@ -144,6 +144,8 @@ model Person {
   status          PersonStatus @default(ACTIVE)
   preferredLocale String       @default("en")
   isDemo          Boolean      @default(false)
+  /// Sandbox only (DEC-044): may sign in without a workspace and act as any demo person.
+  sandboxTester   Boolean      @default(false)
   createdAt       DateTime     @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime     @updatedAt @db.Timestamptz(6)
 
@@ -164,6 +166,8 @@ model AuthSession {
   userAgent          String?
   userId             String   @db.Uuid
   activeMembershipId String?  @db.Uuid
+  /// Sandbox tester sessions only (DEC-044): the demo person this session acts as.
+  actingPersonId     String?  @db.Uuid
   createdAt          DateTime @default(now()) @db.Timestamptz(6)
   updatedAt          DateTime @updatedAt @db.Timestamptz(6)
 

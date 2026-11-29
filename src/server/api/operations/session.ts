@@ -2,6 +2,7 @@ import { z } from "zod";
 import { DomainError } from "@/contracts/errors";
 import { writeAudit } from "@/server/audit/audit";
 import { resolveSession, selectContext, signIn, signOut, type SessionInfo } from "@/server/auth/session";
+import { actAs, listTestablePeople, testerAllowed } from "@/server/auth/tester";
 import { command, query, type AnyOperation, type OpRequest } from "../framework";
 
 function projectSession(session: SessionInfo) {
@@ -31,8 +32,17 @@ function projectSession(session: SessionInfo) {
           },
         }
       : null,
+    tester: session.tester
+      ? { name: session.tester.name, nameAr: session.tester.nameAr, email: session.tester.email, choosing: session.tester.choosing }
+      : null,
     mode: "sandbox" as const,
   };
+}
+
+/** Tester operations answer "not found" to anyone else, and outside sandbox mode (DEC-044). */
+function requireTester(session: SessionInfo | null, deps: Parameters<typeof testerAllowed>[0]): NonNullable<SessionInfo["tester"]> {
+  if (!session?.tester || !testerAllowed(deps)) throw new DomainError("RESOURCE_NOT_FOUND");
+  return session.tester;
 }
 
 function withCookies(status: number, payload: unknown, cookies: string[]): Response {
@@ -47,6 +57,8 @@ const loginBody = z.strictObject({
 });
 
 const contextBody = z.strictObject({ membershipId: z.uuid() });
+
+const actAsBody = z.strictObject({ personId: z.uuid() });
 
 export const sessionOperations: AnyOperation[] = [
   query({
@@ -127,6 +139,45 @@ export const sessionOperations: AnyOperation[] = [
         });
       }
       return projectSession(fresh);
+    },
+  }),
+
+  query({
+    id: "listTesterPeople",
+    method: "GET",
+    path: "/session/tester/people",
+    summary: "Sandbox tester: the demo people it may act as",
+    description:
+      "Sandbox mode only, for the sandbox tester identity only (DEC-044); anyone else gets 404. Active demo people with at least one workspace, with their roles.",
+    tag: "Session",
+    scope: "session",
+    handler: async ({ deps, session }) => {
+      const tester = requireTester(session as SessionInfo, deps);
+      const people = await listTestablePeople(deps);
+      return { data: { actingPersonId: tester.choosing ? null : (session as SessionInfo).person.id, people } };
+    },
+  }),
+
+  command<Record<string, never>, Record<string, never>, z.infer<typeof actAsBody>>({
+    id: "testAs",
+    method: "POST",
+    path: "/session/tester/act-as",
+    summary: "Sandbox tester: act as a demo person",
+    description:
+      "Sandbox mode only, for the sandbox tester identity only (DEC-044); anyone else gets 404. From the next request the session has exactly that person's memberships, roles, account rights and limits, and every audited action also names the tester. Clients must discard cached data after switching.",
+    tag: "Session",
+    scope: "session",
+    body: actAsBody,
+    target: ({ body }) => ({ type: "person", id: body.personId }),
+    execute: async ({ deps, session, body, correlationId }) => {
+      const tester = requireTester(session as SessionInfo, deps);
+      await actAs(deps, { sessionId: (session as SessionInfo).sessionId, testerId: tester.id, personId: body.personId, correlationId });
+    },
+    render: async (request: OpRequest<Record<string, never>, Record<string, never>, z.infer<typeof actAsBody>>) => {
+      const fresh = await resolveSession(request.deps, request.request.headers, request.correlationId);
+      if (!fresh) throw new DomainError("UNAUTHENTICATED");
+      const home = fresh.context ? (fresh.context.workspace === "BANK" ? "/bank" : "/dashboard") : "/select-workspace";
+      return { ...projectSession(fresh), home };
     },
   }),
 ];

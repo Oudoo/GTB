@@ -9,7 +9,15 @@ import { DomainError, denied, notFound } from "@/contracts/errors";
 import type { Permission } from "./permissions";
 
 export type Principal =
-  | { kind: "person"; personId: string; sessionId: string; name: string; email: string }
+  | {
+      kind: "person";
+      personId: string;
+      sessionId: string;
+      name: string;
+      email: string;
+      /** The sandbox tester acting as this person (DEC-044). Grants nothing; recorded in the audit trail. */
+      tester?: Readonly<{ personId: string; name: string }>;
+    }
   | { kind: "credential"; credentialId: string; name: string; scopes: readonly string[] }
   | { kind: "service"; service: string };
 

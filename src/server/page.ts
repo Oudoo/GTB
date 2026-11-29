@@ -36,6 +36,8 @@ export async function requireSession(localeParam: string): Promise<PageSession> 
 
 async function requireWorkspace(localeParam: string, workspace: "CORPORATE" | "BANK"): Promise<WorkspacePage> {
   const page = await requireSession(localeParam);
+  // The sandbox tester first chooses whom to act as (DEC-044).
+  if (page.session.tester?.choosing) redirect({ href: "/test-as", locale: page.locale });
   const ctx = page.session.context;
   if (!ctx) redirect({ href: "/select-workspace", locale: page.locale });
   const context = ctx as AuthContext;

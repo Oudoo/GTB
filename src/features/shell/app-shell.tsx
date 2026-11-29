@@ -25,6 +25,21 @@ function Brand({ label, sub }: { label: string; sub: string }) {
   );
 }
 
+/**
+ * Sandbox tester (DEC-044): who is being acted as, and the way back to "Test as…". Shown on
+ * every screen and every size while a tester acts as someone.
+ */
+export function TesterBar({ name, label, switchLabel }: { name: string; label: string; switchLabel: string }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-3 bg-[#4c2a85] px-3 text-sm text-white sm:px-5" data-testid="tester-bar" data-acting={name}>
+      <span className="py-1.5">{label}</span>
+      <Link href="/test-as" className="min-touch inline-flex items-center rounded-lg px-2 font-semibold underline underline-offset-2 hover:bg-white/10" data-testid="switch-person">
+        {switchLabel}
+      </Link>
+    </div>
+  );
+}
+
 export async function AppShell({ page, children }: { page: WorkspacePage; children: ReactNode }) {
   const { ctx, session, deps, locale } = page;
   const t = await getTranslations({ locale });
@@ -83,6 +98,7 @@ export async function AppShell({ page, children }: { page: WorkspacePage; childr
       <aside className={`fixed inset-y-0 start-0 hidden w-60 flex-col overflow-y-auto lg:flex ${bank ? "bg-[#1b1f3a]" : "bg-nav"}`}>{sidebar}</aside>
 
       <header className={`pt-safe sticky top-0 z-40 border-b border-border ${bank ? "bg-[#1b1f3a] text-white lg:bg-surface lg:text-ink" : "bg-surface"}`}>
+        {session.tester ? <TesterBar name={personName} label={t("auth.tester.bar", { name: personName })} switchLabel={t("auth.tester.switch")} /> : null}
         <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 sm:px-5">
           {bank ? (
             <MobileDrawer openLabel={t("common.a11y.openMenu")} closeLabel={t("common.a11y.closeMenu")}>

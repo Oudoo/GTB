@@ -11,6 +11,7 @@ import { sha256Hex } from "@/server/hash";
 import { getAuth, type AuthInstance } from "./auth";
 import type { AccountRights, AuthContext } from "./context";
 import { permissionsForRoles } from "./permissions";
+import { TESTABLE_PERSON, testerAllowed } from "./tester";
 
 export const LOGIN_MAX_FAILURES = 5;
 export const LOGIN_WINDOW_MS = 15 * 60_000;
@@ -43,10 +44,16 @@ export type MembershipSummary = {
 
 export type SessionInfo = {
   sessionId: string;
+  /** The person whose access applies: for a sandbox tester, the demo person acted as. */
   person: { id: string; name: string; nameAr: string | null; email: string; preferredLocale: string };
   memberships: MembershipSummary[];
   /** NULL when the person must choose a workspace first. */
   context: AuthContext | null;
+  /**
+   * Set only for the sandbox tester (DEC-044). While `choosing`, nobody is acted as yet:
+   * `person` is the tester itself, with no membership and no context.
+   */
+  tester: { id: string; name: string; nameAr: string | null; email: string; choosing: boolean } | null;
 };
 
 export type LoginResult =
@@ -107,7 +114,9 @@ export async function signIn(
     const activeMemberships = person
       ? await deps.db.membership.count({ where: { personId: person.id, status: "ACTIVE" } })
       : 0;
-    if (!person || person.status !== "ACTIVE" || activeMemberships === 0) {
+    // The sandbox tester has no workspace of its own and may enter in sandbox mode only (DEC-044).
+    const mayEnter = person !== null && person.status === "ACTIVE" && (person.sandboxTester ? testerAllowed(deps) : activeMemberships > 0);
+    if (!person || !mayEnter) {
       // Valid password but no right to enter: drop the session just created and answer exactly
       // like a wrong password.
       if (person) await deps.db.authSession.deleteMany({ where: { userId: person.id } });
@@ -176,6 +185,7 @@ async function buildContext(
   person: { id: string; name: string; email: string },
   sessionId: string,
   correlationId: string,
+  tester: { id: string; name: string } | null = null,
 ): Promise<AuthContext | null> {
   const membership = await deps.db.membership.findFirst({
     where: { id: membershipId, personId: person.id, status: "ACTIVE" },
@@ -196,7 +206,14 @@ async function buildContext(
   }
 
   return {
-    principal: { kind: "person", personId: person.id, sessionId, name: person.name, email: person.email },
+    principal: {
+      kind: "person",
+      personId: person.id,
+      sessionId,
+      name: person.name,
+      email: person.email,
+      ...(tester ? { tester: { personId: tester.id, name: tester.name } } : {}),
+    },
     workspace: membership.kind,
     bankId: membership.bankId,
     bankCode: membership.bank.code,
@@ -223,11 +240,30 @@ export async function resolveSession(deps: Deps, headers: Headers, correlationId
   const result = await auth.api.getSession({ headers: new Headers({ cookie }) }).catch(() => null);
   if (!result) return null;
 
-  const person = await deps.db.person.findUnique({ where: { id: result.user.id } });
-  if (!person || person.status !== "ACTIVE") {
+  const signedIn = await deps.db.person.findUnique({ where: { id: result.user.id } });
+  if (!signedIn || signedIn.status !== "ACTIVE") {
     // Suspended people keep no usable session (SEC-03).
     await deps.db.authSession.deleteMany({ where: { userId: result.user.id } });
     return null;
+  }
+  const session = await deps.db.authSession.findUnique({ where: { id: result.session.id } });
+  if (!session) return null;
+
+  // The sandbox tester works only as a demo person it has chosen (DEC-044).
+  let person = signedIn;
+  let tester: SessionInfo["tester"] = null;
+  if (signedIn.sandboxTester) {
+    if (!testerAllowed(deps)) {
+      // Outside sandbox mode the tester has no usable session at all.
+      await deps.db.authSession.deleteMany({ where: { userId: signedIn.id } });
+      return null;
+    }
+    tester = { id: signedIn.id, name: signedIn.name, nameAr: signedIn.nameAr, email: signedIn.email, choosing: true };
+    const acting = session.actingPersonId ? await deps.db.person.findFirst({ where: { id: session.actingPersonId, ...TESTABLE_PERSON } }) : null;
+    if (acting) {
+      person = acting;
+      tester = { ...tester, choosing: false };
+    }
   }
 
   const rows = await deps.db.membership.findMany({
@@ -249,8 +285,20 @@ export async function resolveSession(deps: Deps, headers: Headers, correlationId
       roles: row.roles,
     }));
 
-  const session = await deps.db.authSession.findUnique({ where: { id: result.session.id } });
-  if (!session) return null;
+  if (tester && (tester.choosing || memberships.length === 0)) {
+    // Nobody chosen yet, or the person chosen was suspended or has no workspace left: back to
+    // choosing, with no access of any kind.
+    if (session.actingPersonId || session.activeMembershipId) {
+      await deps.db.authSession.update({ where: { id: session.id }, data: { actingPersonId: null, activeMembershipId: null } });
+    }
+    return {
+      sessionId: session.id,
+      person: { id: signedIn.id, name: signedIn.name, nameAr: signedIn.nameAr, email: signedIn.email, preferredLocale: signedIn.preferredLocale },
+      memberships: [],
+      context: null,
+      tester: { ...tester, choosing: true },
+    };
+  }
 
   let activeId = session.activeMembershipId;
   if (activeId && !memberships.some((entry) => entry.id === activeId)) activeId = null;
@@ -262,7 +310,14 @@ export async function resolveSession(deps: Deps, headers: Headers, correlationId
   }
 
   const context = activeId
-    ? await buildContext(deps, activeId, { id: person.id, name: person.name, email: person.email }, session.id, correlationId)
+    ? await buildContext(
+        deps,
+        activeId,
+        { id: person.id, name: person.name, email: person.email },
+        session.id,
+        correlationId,
+        tester ? { id: tester.id, name: tester.name } : null,
+      )
     : null;
 
   return {
@@ -276,6 +331,7 @@ export async function resolveSession(deps: Deps, headers: Headers, correlationId
     },
     memberships,
     context,
+    tester,
   };
 }
 

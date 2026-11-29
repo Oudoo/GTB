@@ -35,6 +35,8 @@ export const DEFAULT_SETTINGS: RuntimeSettings = Object.freeze({
 });
 
 export type Deps = Readonly<{
+  /** Deployment mode (R1: always `sandbox`). Sandbox-only features check it on every use. */
+  appMode: string;
   db: Db;
   clock: Clock;
   core: CoreBankingPort;
@@ -67,6 +69,7 @@ export function settingsFromEnv(): RuntimeSettings {
 
 /** Build a container from explicit parts (tests, scripts). */
 export function makeDeps(parts: {
+  appMode?: string;
   db: Db;
   clock: Clock;
   timeZone: string;
@@ -78,6 +81,7 @@ export function makeDeps(parts: {
   webhooks?: Partial<Deps["webhooks"]>;
 }): Deps {
   return Object.freeze({
+    appMode: parts.appMode ?? "sandbox",
     db: parts.db,
     clock: parts.clock,
     core: parts.core ?? new SimulatedCore(parts.db, parts.clock, parts.timeZone),
@@ -105,6 +109,7 @@ export async function getDeps(): Promise<Deps> {
   const db = getDb(env.databaseUrl);
   const clock = await loadSandboxClock(db);
   return makeDeps({
+    appMode: env.appMode,
     db,
     clock,
     timeZone: env.bankTimezone,

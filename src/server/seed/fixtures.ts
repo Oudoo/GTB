@@ -177,6 +177,12 @@ export const PEOPLE: PersonFixture[] = [
 
 export type PersonKey = (typeof PEOPLE)[number]["key"];
 
+/**
+ * The sandbox tester (DEC-044): no workspace of its own. It signs in with the demo password and
+ * acts as any person above, with exactly that person's access, in sandbox mode only.
+ */
+export const TESTER = { key: "tester", email: email("testing"), name: "Sandbox Tester", nameAr: "مختبِر البيئة التجريبية", locale: "en" } as const;
+
 export const personId = (key: string) => fixtureUuid(`person:${key}`);
 export const membershipId = (key: string, scope: string) => fixtureUuid(`membership:${key}:${scope}`);
 

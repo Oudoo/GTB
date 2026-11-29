@@ -363,5 +363,6 @@
     "redacted": "Hidden — confidential",
     "true": "Yes",
     "false": "No"
-  }
+  },
+  "viaTester": "Done by {name}, acting as this person"
 }

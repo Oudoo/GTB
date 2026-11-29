@@ -41,6 +41,7 @@ import {
   EMPLOYEES_A,
   NEW_STAFF_A,
   PEOPLE,
+  TESTER,
   RAIL_EFFECTIVE_FROM,
   bulkRecipientName,
   bulkRecipientRef,
@@ -216,6 +217,21 @@ export async function seedDemo(deps: Deps, options: { password: string }): Promi
     }
   }
 
+  // --- the sandbox tester (DEC-044): acts as the people above, sandbox only -----------------
+  {
+    const id = personId(TESTER.key);
+    if (!(await db.person.findUnique({ where: { id } }))) {
+      await db.person.create({
+        data: { id, email: TESTER.email, name: TESTER.name, nameAr: TESTER.nameAr, emailVerified: true, preferredLocale: TESTER.locale, isDemo: true, sandboxTester: true },
+      });
+      summary.peopleCreated += 1;
+    }
+    if (!(await db.authAccount.findFirst({ where: { userId: id, providerId: "credential" } }))) {
+      await db.authAccount.create({
+        data: { id: fixtureUuid(`auth-account:${TESTER.key}`), userId: id, providerId: "credential", accountId: id, password: await hashPassword(options.password) },
+      });
+    }
+  }
   // --- rail parameters: synthetic, DEMO_UNCONFIRMED, recorded as approved fixtures -------------
   const railRows = [
     { bank: "A", rail: "LYPAY", perItem: 5_000_000n, open: null, cutoff: null, closed: false, offline: null, delay: 0 },
