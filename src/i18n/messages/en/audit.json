@@ -1,0 +1,369 @@
+{
+  "title": "Audit trail",
+  "description": "An append-only record of who did what and when. Nothing here can be edited or deleted.",
+  "bankDescription": "Append-only record for your bank and its corporates. Nothing here can be edited or deleted.",
+  "search": "Reference, record ID or support reference",
+  "searchHint": "For example a payment reference or the execution reference from a statement line.",
+  "actionFilter": "Action",
+  "anyAction": "Any action",
+  "resultFilter": "Result",
+  "anyResult": "Any result",
+  "fromDate": "From date",
+  "toDate": "To date",
+  "apply": "Search",
+  "reset": "Clear filters",
+  "empty": "No audit events match these filters.",
+  "when": "When",
+  "who": "Who",
+  "what": "Action",
+  "target": "Record",
+  "changes": "Details",
+  "result": "Result",
+  "older": "Older events",
+  "sensitive": "Sensitive read",
+  "revision": "Revision {revision}",
+  "actor": {
+    "PERSON": "Person",
+    "CREDENTIAL": "API credential",
+    "SERVICE": "System",
+    "BANK": "Bank staff"
+  },
+  "service": {
+    "worker": "Processing service",
+    "maintenance": "Scheduled maintenance",
+    "approval": "Approval engine",
+    "seed": "Demo data setup",
+    "policy": "Policy check",
+    "simulator": "Sandbox simulator"
+  },
+  "results": {
+    "SUCCESS": "Done",
+    "DENIED": "Denied",
+    "FAILED": "Failed"
+  },
+  "groups": {
+    "payment": "Payments",
+    "approval": "Approvals",
+    "beneficiary": "Beneficiaries",
+    "agreement": "Agreement",
+    "rail": "Rail parameters",
+    "session": "Sessions",
+    "operations": "Operations",
+    "repair": "Repairs",
+    "recon": "Reconciliation",
+    "simulator": "Simulator"
+  },
+  "actions": {
+    "payment": {
+      "created": "Payment draft created",
+      "draft": {
+        "updated": "Payment draft edited"
+      },
+      "submitted": "Payment submitted for approval",
+      "cancelled": "Payment cancelled",
+      "revised": "Payment revised — earlier approvals void",
+      "release": {
+        "retry": "Release requested again"
+      },
+      "execution": {
+        "processing": "Execution started — funds reserved",
+        "submitted": "Accepted by the payment rail",
+        "settled": "Settled — booked in the banking system",
+        "failed": "Failed before posting — nothing debited",
+        "status_unknown": "No confirmation — result being checked",
+        "returned": "Returned — compensating entry booked"
+      }
+    },
+    "approval": {
+      "vote": "Approval attempt",
+      "approved": "Proposal approved",
+      "rejected": "Proposal rejected",
+      "expired": "Approval period ended"
+    },
+    "beneficiary": {
+      "created": "Beneficiary added",
+      "updated": "Beneficiary changed",
+      "archived": "Beneficiary archived"
+    },
+    "agreement": {
+      "version": {
+        "proposed": "Agreement revision proposed",
+        "activated": "Agreement revision approved",
+        "effective": "Agreement revision took effect",
+        "rejected": "Agreement revision rejected"
+      },
+      "suspended": "Agreement suspended (emergency stop)",
+      "restored": "Agreement restored",
+      "restore": {
+        "proposed": "Agreement restore proposed",
+        "rejected": "Agreement restore rejected"
+      }
+    },
+    "rail": {
+      "parameter": {
+        "proposed": "Rail parameter change proposed",
+        "approved": "Rail parameter change approved",
+        "rejected": "Rail parameter change rejected"
+      }
+    },
+    "session": {
+      "context": {
+        "selected": "Workspace selected"
+      }
+    },
+    "operations": {
+      "inquiry": "Operations inquiry with the core"
+    },
+    "repair": {
+      "proposed": "Repair proposed",
+      "approved": "Repair approved",
+      "rejected": "Repair rejected",
+      "executed": "Repair executed"
+    },
+    "recon": {
+      "run": {
+        "started": "Reconciliation run started",
+        "completed": "Reconciliation run completed"
+      },
+      "break": {
+        "disposition": "Reconciliation disposition recorded"
+      }
+    },
+    "simulator": {
+      "clock": {
+        "advanced": "Sandbox clock advanced"
+      },
+      "availability": {
+        "changed": "Simulated availability changed"
+      },
+      "fault": {
+        "armed": "Simulator fault armed",
+        "removed": "Simulator fault removed"
+      },
+      "recon": {
+        "overlay": {
+          "added": "Extract overlay added",
+          "removed": "Extract overlay removed"
+        }
+      },
+      "cheque": {
+        "event": "Sandbox: cheque cleared or returned"
+      }
+    },
+    "admin": {
+      "invitation": {
+        "accepted": "Invitation accepted — access activated"
+      },
+      "user": {
+        "proposed": "Access change proposed",
+        "suspended": "User suspended — sessions ended"
+      }
+    },
+    "batch": {
+      "uploaded": "File uploaded for validation",
+      "rows": {
+        "accepted": "Rows to pay confirmed"
+      },
+      "submitted": "Batch submitted for approval",
+      "cancelled": "Batch cancelled",
+      "release": {
+        "retry": "Batch release requested again"
+      },
+      "retry": {
+        "created": "Failed rows resubmitted as a new batch"
+      },
+      "errors": {
+        "exported": "Error report downloaded"
+      },
+      "result": {
+        "exported": "Result file downloaded"
+      },
+      "execution": {
+        "processing": "Batch execution started",
+        "completed": "Batch completed — every row settled",
+        "partially_completed": "Batch partly completed — see the rows",
+        "failed": "Batch failed — nothing debited"
+      }
+    },
+    "credential": {
+      "created": "API token issued",
+      "revoked": "API token revoked"
+    },
+    "customer": {
+      "created": "Customer added"
+    },
+    "deposit": {
+      "captured": "Deposit captured at the branch",
+      "posted": "Deposit credited to the account",
+      "posting": {
+        "rejected": "Deposit not credited — rejected by the banking system"
+      },
+      "receipt": {
+        "downloaded": "Deposit receipt downloaded"
+      }
+    },
+    "invoice": {
+      "created": "Invoice created",
+      "allocated": "Deposit allocated to an invoice"
+    },
+    "payroll": {
+      "detail": {
+        "read": "Payroll details viewed"
+      },
+      "employees": {
+        "read": "Employee list viewed",
+        "import": {
+          "previewed": "Employee file checked",
+          "committed": "Employee file imported"
+        }
+      },
+      "employee": {
+        "created": "Employee added",
+        "updated": "Employee details changed"
+      }
+    },
+    "report": {
+      "requested": "Report requested",
+      "downloaded": "Report downloaded"
+    },
+    "webhook": {
+      "created": "Webhook added",
+      "disabled": "Webhook disabled"
+    }
+  },
+  "targets": {
+    "payment": "Payment",
+    "beneficiary": "Beneficiary",
+    "agreement": "Agreement",
+    "agreementVersion": "Agreement revision",
+    "agreementRestore": "Agreement restore",
+    "railParameter": "Rail parameter",
+    "membership": "Workspace",
+    "corporate": "Corporate",
+    "executionAttempt": "Execution",
+    "reconciliationRun": "Reconciliation run",
+    "reconciliationBreak": "Reconciliation break",
+    "simulator": "Simulator",
+    "repairProposal": "Repair proposal",
+    "apiCredential": "API token",
+    "batch": "Batch",
+    "customer": "Customer",
+    "deposit": "Deposit",
+    "importSession": "File import",
+    "invoice": "Invoice",
+    "payrollEmployee": "Employee",
+    "report": "Report",
+    "userChange": "Access change",
+    "webhookSubscription": "Webhook"
+  },
+  "fields": {
+    "before": "Before",
+    "after": "After",
+    "reference": "Reference",
+    "paymentReference": "Payment",
+    "failureCode": "Failure",
+    "decision": "Decision",
+    "versionNo": "Revision",
+    "termsHash": "Terms digest",
+    "effectiveFrom": "Effective from",
+    "effectiveUntil": "Effective until",
+    "status": "Status",
+    "rail": "Rail",
+    "perItemMinor": "Ceiling (minor units)",
+    "provenance": "Provenance",
+    "cutoffLocalTime": "Cut-off",
+    "approvalRequestId": "Approval request",
+    "klass": "Proposal type",
+    "approvalsCount": "Approvals counted",
+    "requiredApprovals": "Approvals required",
+    "state": "State",
+    "payloadHash": "Proposal digest",
+    "proposalHash": "Proposal digest",
+    "amountMinor": "Amount",
+    "feeMinor": "Fee",
+    "currency": "Currency",
+    "transactionType": "Transaction type",
+    "requiredCheckers": "Checkers required",
+    "agreementVersionNo": "Agreement revision",
+    "matchStatus": "Name check",
+    "maskedReference": "Account",
+    "closeMatchAcknowledged": "Close match acknowledged",
+    "outcome": "Outcome",
+    "executionReference": "Execution reference",
+    "proposalId": "Proposal",
+    "action": "Action",
+    "attemptState": "Execution state",
+    "businessDate": "Business date",
+    "expected": "Expected",
+    "core": "In core",
+    "matched": "Matched",
+    "breaks": "Breaks",
+    "disposition": "Disposition",
+    "evidenceReference": "Evidence reference",
+    "advanceMinutes": "Minutes advanced",
+    "target": "System",
+    "offline": "Offline",
+    "fault": "Fault",
+    "uses": "Uses",
+    "kind": "Kind",
+    "result": "Result",
+    "acceptedCount": "Rows accepted",
+    "acceptedRowsHash": "Digest of the accepted rows",
+    "accountMatchStatus": "Account name check",
+    "accounts": "Accounts",
+    "active": "Active",
+    "applied": "Applied",
+    "branchCode": "Branch",
+    "cashReviewFlag": "Flagged for cash review",
+    "code": "Code",
+    "created": "Added",
+    "updated": "Changed",
+    "unchanged": "Unchanged",
+    "notImported": "Not imported",
+    "customerCode": "Customer code",
+    "depositReference": "Deposit reference",
+    "events": "Events",
+    "excludedValid": "Valid rows left out",
+    "executionMode": "When to execute",
+    "expiresInDays": "Expires in (days)",
+    "feeTotalMinor": "Total fees",
+    "fields": "Fields changed",
+    "fileSha256": "File fingerprint (SHA-256)",
+    "format": "Format",
+    "fromDate": "From",
+    "toDate": "To",
+    "host": "Host",
+    "invalid": "Invalid rows",
+    "valid": "Valid rows",
+    "invoiceReference": "Invoice reference",
+    "locale": "Language",
+    "method": "Method",
+    "name": "Name",
+    "notSubmitted": "Not submitted",
+    "overlayId": "Simulated statement change",
+    "parentBatchId": "Original batch",
+    "parentReference": "Original batch reference",
+    "prefix": "Token prefix",
+    "requiresManager": "Needs branch manager approval",
+    "rows": "Rows",
+    "scopes": "Permissions",
+    "targetMembershipId": "User concerned",
+    "totalMinor": "Total",
+    "type": "Type",
+    "warningsAcknowledged": "Warnings acknowledged",
+    "returned": "Returned",
+    "accepted": "Accepted",
+    "unknown": "Outcome unknown",
+    "settled": "Settled",
+    "failed": "Failed",
+    "hasLimits": "Personal limits set",
+    "roles": "Roles"
+  },
+  "values": {
+    "redacted": "Hidden — confidential",
+    "true": "Yes",
+    "false": "No"
+  },
+  "viaTester": "{name} acted as this person",
+  "testerTag": "Tester"
+}

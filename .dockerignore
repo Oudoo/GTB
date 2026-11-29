@@ -1,0 +1,20 @@
+# Keep the build context to what the build needs. Tests stay in: the worker bundle uses
+# tests/stubs and the type check covers playwright.config.ts, which imports from tests/e2e.
+.git
+.github
+node_modules
+.next
+dist
+out
+src/generated
+public/sw.js
+storage
+test-results
+playwright-report
+coverage
+docs
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example

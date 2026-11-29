@@ -1,0 +1,369 @@
+{
+  "title": "سجل التدقيق",
+  "description": "سجل غير قابل للتعديل لمن فعل ماذا ومتى. لا يمكن تعديل أو حذف أي شيء هنا.",
+  "bankDescription": "سجل غير قابل للتعديل لمصرفك وشركاته. لا يمكن تعديل أو حذف أي شيء هنا.",
+  "search": "المرجع أو رقم السجل أو مرجع الدعم",
+  "searchHint": "مثل مرجع الدفعة أو مرجع التنفيذ الظاهر في سطر كشف الحساب.",
+  "actionFilter": "الإجراء",
+  "anyAction": "كل الإجراءات",
+  "resultFilter": "النتيجة",
+  "anyResult": "كل النتائج",
+  "fromDate": "من تاريخ",
+  "toDate": "إلى تاريخ",
+  "apply": "بحث",
+  "reset": "مسح عوامل التصفية",
+  "empty": "لا توجد أحداث تدقيق مطابقة لعوامل التصفية.",
+  "when": "الوقت",
+  "who": "المنفّذ",
+  "what": "الإجراء",
+  "target": "السجل",
+  "changes": "التفاصيل",
+  "result": "النتيجة",
+  "older": "أحداث أقدم",
+  "sensitive": "اطلاع على بيانات حساسة",
+  "revision": "النسخة {revision}",
+  "actor": {
+    "PERSON": "مستخدم",
+    "CREDENTIAL": "مفتاح واجهة برمجية",
+    "SERVICE": "النظام",
+    "BANK": "موظف المصرف"
+  },
+  "service": {
+    "worker": "خدمة المعالجة",
+    "maintenance": "الصيانة المجدولة",
+    "approval": "محرك الاعتماد",
+    "seed": "إعداد البيانات التجريبية",
+    "policy": "فحص السياسات",
+    "simulator": "محاكي البيئة التجريبية"
+  },
+  "results": {
+    "SUCCESS": "تم",
+    "DENIED": "مرفوض",
+    "FAILED": "فشل"
+  },
+  "groups": {
+    "payment": "المدفوعات",
+    "approval": "الاعتمادات",
+    "beneficiary": "المستفيدون",
+    "agreement": "الاتفاقية",
+    "rail": "معايير القنوات",
+    "session": "الجلسات",
+    "operations": "العمليات",
+    "repair": "المعالجات",
+    "recon": "المطابقة",
+    "simulator": "المحاكي"
+  },
+  "actions": {
+    "payment": {
+      "created": "إنشاء مسودة دفعة",
+      "draft": {
+        "updated": "تعديل مسودة دفعة"
+      },
+      "submitted": "إرسال دفعة للاعتماد",
+      "cancelled": "إلغاء دفعة",
+      "revised": "تعديل دفعة — أُلغيت الاعتمادات السابقة",
+      "release": {
+        "retry": "طلب تنفيذ الدفعة مجددًا"
+      },
+      "execution": {
+        "processing": "بدء التنفيذ — حُجز المبلغ",
+        "submitted": "قبلتها قناة الدفع",
+        "settled": "تمت التسوية — قُيّدت في النظام المصرفي",
+        "failed": "فشلت قبل القيد — لم يُخصم شيء",
+        "status_unknown": "لا يوجد تأكيد — جارٍ التحقق من النتيجة",
+        "returned": "أُعيدت — سُجّل قيد عكسي"
+      }
+    },
+    "approval": {
+      "vote": "محاولة اعتماد",
+      "approved": "اعتماد المقترح",
+      "rejected": "رفض المقترح",
+      "expired": "انتهاء مهلة الاعتماد"
+    },
+    "beneficiary": {
+      "created": "إضافة مستفيد",
+      "updated": "تعديل مستفيد",
+      "archived": "أرشفة مستفيد"
+    },
+    "agreement": {
+      "version": {
+        "proposed": "اقتراح نسخة من الاتفاقية",
+        "activated": "اعتماد نسخة من الاتفاقية",
+        "effective": "بدء سريان نسخة من الاتفاقية",
+        "rejected": "رفض نسخة من الاتفاقية"
+      },
+      "suspended": "إيقاف الاتفاقية (إيقاف طارئ)",
+      "restored": "استعادة الاتفاقية",
+      "restore": {
+        "proposed": "اقتراح استعادة الاتفاقية",
+        "rejected": "رفض استعادة الاتفاقية"
+      }
+    },
+    "rail": {
+      "parameter": {
+        "proposed": "اقتراح تغيير معايير قناة",
+        "approved": "اعتماد تغيير معايير قناة",
+        "rejected": "رفض تغيير معايير قناة"
+      }
+    },
+    "session": {
+      "context": {
+        "selected": "اختيار مساحة العمل"
+      }
+    },
+    "operations": {
+      "inquiry": "استعلام العمليات من النظام المصرفي"
+    },
+    "repair": {
+      "proposed": "اقتراح معالجة",
+      "approved": "اعتماد معالجة",
+      "rejected": "رفض معالجة",
+      "executed": "تنفيذ معالجة"
+    },
+    "recon": {
+      "run": {
+        "started": "بدء مطابقة",
+        "completed": "اكتمال مطابقة"
+      },
+      "break": {
+        "disposition": "تسجيل تصرف في فرق مطابقة"
+      }
+    },
+    "simulator": {
+      "clock": {
+        "advanced": "تقديم ساعة البيئة التجريبية"
+      },
+      "availability": {
+        "changed": "تغيير توفر نظام محاكى"
+      },
+      "fault": {
+        "armed": "تجهيز عطل في المحاكي",
+        "removed": "إزالة عطل من المحاكي"
+      },
+      "recon": {
+        "overlay": {
+          "added": "إضافة تعديل على الكشف",
+          "removed": "إزالة تعديل من الكشف"
+        }
+      },
+      "cheque": {
+        "event": "البيئة التجريبية: مقاصة شيك أو إرجاعه"
+      }
+    },
+    "admin": {
+      "invitation": {
+        "accepted": "قبول الدعوة — تفعيل الوصول"
+      },
+      "user": {
+        "proposed": "اقتراح تغيير في صلاحيات الوصول",
+        "suspended": "إيقاف مستخدم — إنهاء جلساته"
+      }
+    },
+    "batch": {
+      "uploaded": "رفع ملف للتحقق منه",
+      "rows": {
+        "accepted": "تأكيد الصفوف المطلوب دفعها"
+      },
+      "submitted": "إرسال الدفعة المجمّعة للاعتماد",
+      "cancelled": "إلغاء الدفعة المجمّعة",
+      "release": {
+        "retry": "طلب تنفيذ الدفعة المجمّعة مجددًا"
+      },
+      "retry": {
+        "created": "إعادة تقديم الصفوف الفاشلة في دفعة جديدة"
+      },
+      "errors": {
+        "exported": "تنزيل تقرير الأخطاء"
+      },
+      "result": {
+        "exported": "تنزيل ملف النتائج"
+      },
+      "execution": {
+        "processing": "بدء تنفيذ الدفعة المجمّعة",
+        "completed": "اكتملت الدفعة المجمّعة — سُوّيت جميع الصفوف",
+        "partially_completed": "اكتملت الدفعة المجمّعة جزئيًا — راجع الصفوف",
+        "failed": "فشلت الدفعة المجمّعة — لم يُخصم شيء"
+      }
+    },
+    "credential": {
+      "created": "إصدار رمز للواجهة البرمجية",
+      "revoked": "إلغاء رمز للواجهة البرمجية"
+    },
+    "customer": {
+      "created": "إضافة عميل"
+    },
+    "deposit": {
+      "captured": "تسجيل إيداع في الفرع",
+      "posted": "قيد الإيداع في الحساب",
+      "posting": {
+        "rejected": "لم يُقيَّد الإيداع — رفضه النظام المصرفي"
+      },
+      "receipt": {
+        "downloaded": "تنزيل إيصال الإيداع"
+      }
+    },
+    "invoice": {
+      "created": "إنشاء فاتورة",
+      "allocated": "تخصيص إيداع لفاتورة"
+    },
+    "payroll": {
+      "detail": {
+        "read": "الاطلاع على تفاصيل الرواتب"
+      },
+      "employees": {
+        "read": "الاطلاع على قائمة الموظفين",
+        "import": {
+          "previewed": "فحص ملف الموظفين",
+          "committed": "استيراد ملف الموظفين"
+        }
+      },
+      "employee": {
+        "created": "إضافة موظف",
+        "updated": "تعديل بيانات موظف"
+      }
+    },
+    "report": {
+      "requested": "طلب تقرير",
+      "downloaded": "تنزيل تقرير"
+    },
+    "webhook": {
+      "created": "إضافة إشعار آلي",
+      "disabled": "إيقاف إشعار آلي"
+    }
+  },
+  "targets": {
+    "payment": "دفعة",
+    "beneficiary": "مستفيد",
+    "agreement": "اتفاقية",
+    "agreementVersion": "نسخة اتفاقية",
+    "agreementRestore": "استعادة اتفاقية",
+    "railParameter": "معايير قناة",
+    "membership": "مساحة عمل",
+    "corporate": "شركة",
+    "executionAttempt": "عملية تنفيذ",
+    "reconciliationRun": "عملية مطابقة",
+    "reconciliationBreak": "فرق مطابقة",
+    "simulator": "المحاكي",
+    "repairProposal": "اقتراح معالجة",
+    "apiCredential": "رمز الواجهة البرمجية",
+    "batch": "دفعة مجمّعة",
+    "customer": "عميل",
+    "deposit": "إيداع",
+    "importSession": "استيراد ملف",
+    "invoice": "فاتورة",
+    "payrollEmployee": "موظف",
+    "report": "تقرير",
+    "userChange": "تغيير صلاحيات",
+    "webhookSubscription": "إشعار آلي"
+  },
+  "fields": {
+    "before": "قبل",
+    "after": "بعد",
+    "reference": "المرجع",
+    "paymentReference": "الدفعة",
+    "failureCode": "سبب الفشل",
+    "decision": "القرار",
+    "versionNo": "النسخة",
+    "termsHash": "بصمة الشروط",
+    "effectiveFrom": "تسري من",
+    "effectiveUntil": "تسري حتى",
+    "status": "الحالة",
+    "rail": "القناة",
+    "perItemMinor": "السقف (بالوحدات الصغرى)",
+    "provenance": "مصدر القيمة",
+    "cutoffLocalTime": "وقت الإقفال",
+    "approvalRequestId": "طلب الاعتماد",
+    "klass": "نوع المقترح",
+    "approvalsCount": "الاعتمادات المحتسبة",
+    "requiredApprovals": "الاعتمادات المطلوبة",
+    "state": "الحالة",
+    "payloadHash": "بصمة المقترح",
+    "proposalHash": "بصمة المقترح",
+    "amountMinor": "المبلغ",
+    "feeMinor": "الرسم",
+    "currency": "العملة",
+    "transactionType": "نوع المعاملة",
+    "requiredCheckers": "عدد المدققين المطلوب",
+    "agreementVersionNo": "نسخة الاتفاقية",
+    "matchStatus": "التحقق من الاسم",
+    "maskedReference": "الحساب",
+    "closeMatchAcknowledged": "إقرار التطابق التقريبي",
+    "outcome": "النتيجة",
+    "executionReference": "مرجع التنفيذ",
+    "proposalId": "الاقتراح",
+    "action": "الإجراء",
+    "attemptState": "حالة التنفيذ",
+    "businessDate": "يوم العمل",
+    "expected": "المتوقع",
+    "core": "في النظام المصرفي",
+    "matched": "المتطابق",
+    "breaks": "الفروق",
+    "disposition": "التصرف",
+    "evidenceReference": "مرجع الإثبات",
+    "advanceMinutes": "الدقائق المقدَّمة",
+    "target": "النظام",
+    "offline": "متوقف",
+    "fault": "العطل",
+    "uses": "المرات",
+    "kind": "النوع",
+    "result": "النتيجة",
+    "acceptedCount": "عدد الصفوف المقبولة",
+    "acceptedRowsHash": "بصمة الصفوف المقبولة",
+    "accountMatchStatus": "نتيجة مطابقة اسم الحساب",
+    "accounts": "الحسابات",
+    "active": "نشط",
+    "applied": "مطبّق",
+    "branchCode": "الفرع",
+    "cashReviewFlag": "مُعلَّم لمراجعة النقد",
+    "code": "الرمز",
+    "created": "المضاف",
+    "updated": "المعدّل",
+    "unchanged": "دون تغيير",
+    "notImported": "غير المستورد",
+    "customerCode": "رمز العميل",
+    "depositReference": "مرجع الإيداع",
+    "events": "الأحداث",
+    "excludedValid": "صفوف صالحة مستبعدة",
+    "executionMode": "موعد التنفيذ",
+    "expiresInDays": "ينتهي خلال (أيام)",
+    "feeTotalMinor": "إجمالي الرسوم",
+    "fields": "الحقول المعدّلة",
+    "fileSha256": "بصمة الملف (SHA-256)",
+    "format": "الصيغة",
+    "fromDate": "من تاريخ",
+    "toDate": "إلى تاريخ",
+    "host": "الخادم",
+    "invalid": "الصفوف غير الصالحة",
+    "valid": "الصفوف الصالحة",
+    "invoiceReference": "مرجع الفاتورة",
+    "locale": "اللغة",
+    "method": "الطريقة",
+    "name": "الاسم",
+    "notSubmitted": "لم تُرسل",
+    "overlayId": "تعديل كشف المحاكاة",
+    "parentBatchId": "الدفعة الأصلية",
+    "parentReference": "مرجع الدفعة الأصلية",
+    "prefix": "بادئة الرمز",
+    "requiresManager": "يتطلب اعتماد مدير الفرع",
+    "rows": "الصفوف",
+    "scopes": "الصلاحيات",
+    "targetMembershipId": "المستخدم المعني",
+    "totalMinor": "الإجمالي",
+    "type": "النوع",
+    "warningsAcknowledged": "تم الإقرار بالتنبيهات",
+    "returned": "المرتجعة",
+    "accepted": "المقبولة",
+    "unknown": "نتيجة غير معروفة",
+    "settled": "المسوّاة",
+    "failed": "الفاشلة",
+    "hasLimits": "حدود شخصية محددة",
+    "roles": "الأدوار"
+  },
+  "values": {
+    "redacted": "محجوب — بيانات سرية",
+    "true": "نعم",
+    "false": "لا"
+  },
+  "viaTester": "نفّذها {name} بصفة هذا الشخص",
+  "testerTag": "مختبِر"
+}
