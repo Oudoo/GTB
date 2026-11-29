@@ -28,6 +28,8 @@
   --color-info-soft: #e6eefa;
   --color-sandbox: #6b3fa0;
   --color-sandbox-soft: #f1eafa;
+  /* Sandbox tester badge (DEC-044): white text on it stays above 7:1. */
+  --color-sandbox-strong: #4b2a7b;
 
   --font-sans: var(--font-inter), var(--font-arabic), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius-card: 10px;

@@ -19,11 +19,15 @@ that password. Sign-in names end in `@demo.alqarib.test`. Five wrong passwords f
 that name for 15 minutes — use another demo person meanwhile. The tester name below is shared by
 everyone testing, so a lock on it stops all of you: type that password with care.
 
-**Quickest way to test: the sandbox tester.** Sign in as `testing@demo.alqarib.test` with the same
-password. You land on **Test as…**: pick any demo person and you see and do exactly what they can —
-nothing more. **Switch person** in the header (on a phone too) takes you back to the list. Every
-action is recorded under the person's name *and* yours, so the audit trail shows who really did
-it. The tester exists only in this sandbox.
+**Quickest way to test: the sandbox tester.** On the sign-in page tap **Testing? Use the sandbox
+tester** (it fills in `testing@demo.alqarib.test`), then type the same password. You land on
+**Test as…**: under **Follow a workflow** each step — *Create and submit the payment*, *Review and
+approve it*, … — offers the people who can take it; **Everyone, by organisation** and the search
+reach anyone else. You then see and do exactly what that person can — nothing more. **Switch
+person** in the purple bar at the top (on a phone too) brings you back; if the next person works
+in the same company you return to the page you were on, so a maker-to-checker hand-over keeps your
+place. Every action is recorded under the person's name *and* yours, so the audit trail shows who
+really did it. The tester exists only in this sandbox.
 
 You can also sign in as each person directly. The point of the product is that **different
 people** must act, so with direct sign-ins use two browser profiles or one normal and one private

@@ -5,6 +5,9 @@ import { LoginForm } from "@/features/auth/client/login-form";
 import { LocaleSwitch } from "@/features/shell/client/shell-client";
 import { redirect } from "@/i18n/navigation";
 import { resolveSession } from "@/server/auth/session";
+import { testerAllowed } from "@/server/auth/tester";
+import { getEnv } from "@/server/env";
+import { TESTER } from "@/server/seed/fixtures";
 import { getDeps } from "@/server/deps";
 import { resolveCorrelationId } from "@/server/logging";
 import { localeOf } from "@/server/page";
@@ -30,6 +33,8 @@ export default async function LoginPage({
   const session = await resolveSession(deps, new Headers({ cookie: requestHeaders.get("cookie") ?? "" }), resolveCorrelationId(null));
   if (session) redirect({ href: "/", locale });
   const t = await getTranslations({ locale });
+  // The sandbox tester (DEC-044) is offered only where it can sign in.
+  const testerAvailable = testerAllowed(deps) && getEnv().seedDemoEnabled;
 
   return (
     <div className="pt-safe pb-safe mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-5 px-4 py-8">
@@ -59,7 +64,7 @@ export default async function LoginPage({
             <Callout tone="info" role="status">{t("auth.signIn.sessionEnded")}</Callout>
           </div>
         ) : null}
-        <LoginForm />
+        <LoginForm {...(testerAvailable ? { testerEmail: TESTER.email } : {})} />
       </main>
 
       <Callout tone="sandbox" title={t("common.sandbox.label")}>

@@ -364,5 +364,6 @@
     "true": "Yes",
     "false": "No"
   },
-  "viaTester": "Done by {name}, acting as this person"
+  "viaTester": "{name} acted as this person",
+  "testerTag": "Tester"
 }

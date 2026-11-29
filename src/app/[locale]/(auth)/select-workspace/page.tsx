@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Callout, SandboxPill } from "@/components/ui/primitives";
 import { WorkspaceChooser } from "@/features/auth/client/workspace-chooser";
-import { TesterBar } from "@/features/shell/app-shell";
+import { TesterBadge } from "@/features/shell/client/tester-badge";
 import { SignOutButton } from "@/features/shell/client/shell-client";
 import { redirect } from "@/i18n/navigation";
 import { requireSession } from "@/server/page";
@@ -27,7 +27,16 @@ export default async function SelectWorkspacePage({ params }: { params: Promise<
 
   return (
     <>
-    {session.tester ? <TesterBar name={personName} label={t("auth.tester.bar", { name: personName })} switchLabel={t("auth.tester.switch")} /> : null}
+    {session.tester ? (
+      <TesterBadge
+        name={personName}
+        role={session.memberships.flatMap((membership) => membership.roles).map((role) => t(`auth.roles.${role}` as Parameters<typeof t>[0]))[0] ?? ""}
+        organisation={t("nav.context.choose")}
+        tag={t("auth.tester.badge")}
+        actingLabel={t("auth.tester.actingNow")}
+        switchLabel={t("auth.tester.switch")}
+      />
+    ) : null}
     <div className="pt-safe pb-safe mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center gap-5 px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl">{t("nav.context.choose")}</h1>

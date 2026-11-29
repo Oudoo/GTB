@@ -10,8 +10,9 @@ import { useHydrated } from "@/lib/use-hydrated";
 
 type Failure = "invalid" | "throttled" | "unavailable";
 
-export function LoginForm() {
+export function LoginForm({ testerEmail }: { testerEmail?: string }) {
   const t = useTranslations("auth.signIn");
+  const tTester = useTranslations("auth.tester");
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -53,6 +54,28 @@ export function LoginForm() {
       <Button type="submit" disabled={!hydrated || pending} aria-busy={pending} data-testid="sign-in">
         {pending ? t("submitting") : t("submit")}
       </Button>
+      {testerEmail ? (
+        // Sandbox only (DEC-044): one tap fills the shared tester address; the password is still typed.
+        <div className="flex flex-col items-start gap-0.5 border-t border-border pt-3">
+          <button
+            type="button"
+            disabled={!hydrated}
+            className="min-touch inline-flex items-center gap-2 rounded-lg px-1 text-sm font-semibold text-sandbox hover:underline disabled:opacity-60"
+            data-testid="use-tester"
+            onClick={(event) => {
+              const form = event.currentTarget.form;
+              const email = form?.elements.namedItem("email");
+              const password = form?.elements.namedItem("password");
+              if (email instanceof HTMLInputElement) email.value = testerEmail;
+              if (password instanceof HTMLInputElement) password.focus();
+            }}
+          >
+            <span aria-hidden="true">⇄</span>
+            {tTester("useTester")}
+          </button>
+          <p className="px-1 text-xs text-muted">{tTester("useTesterHint")}</p>
+        </div>
+      ) : null}
     </form>
   );
 }
