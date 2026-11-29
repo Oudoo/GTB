@@ -16,11 +16,18 @@ phone and installable from the browser. It has not been through its independent 
 
 You were given the demo address and one shared demo password separately. Every demo person uses
 that password. Sign-in names end in `@demo.alqarib.test`. Five wrong passwords for one name lock
-that name for 15 minutes — use another demo person meanwhile.
+that name for 15 minutes — use another demo person meanwhile. The tester name below is shared by
+everyone testing, so a lock on it stops all of you: type that password with care.
 
-There is no "switch role" button: to act as someone else, sign out and sign in as that person.
-The point of the product is that **different people** must act, so use two browser profiles or one
-normal and one private window to keep two people signed in side by side.
+**Quickest way to test: the sandbox tester.** Sign in as `testing@demo.alqarib.test` with the same
+password. You land on **Test as…**: pick any demo person and you see and do exactly what they can —
+nothing more. **Switch person** in the header (on a phone too) takes you back to the list. Every
+action is recorded under the person's name *and* yours, so the audit trail shows who really did
+it. The tester exists only in this sandbox.
+
+You can also sign in as each person directly. The point of the product is that **different
+people** must act, so with direct sign-ins use two browser profiles or one normal and one private
+window to keep two people signed in side by side.
 
 | Sign in as | Who they are |
 |---|---|
@@ -37,6 +44,7 @@ normal and one private window to keep two people signed in side by side.
 | `a.viewer` | Read-only |
 | `a.dual` | Holds maker **and** checker — still cannot approve their own payment |
 | `b.maker`, `b.checker` | A second company — sees nothing of the first |
+| `testing` | Sandbox tester — no access of its own; acts as any person above (see above) |
 
 The full list is in the [runbook](RUNBOOK.md#4-demo-people).
 

@@ -22,18 +22,20 @@ document 08 and writes the verdict into [IMPLEMENTATION-REVIEW.md](IMPLEMENTATIO
 | Lint | `pnpm lint` | clean, 0 warnings |
 | Types | `pnpm typecheck` | clean (application, worker, scripts, tests) |
 | Unit | `pnpm test:unit` | 242 passed / 242 |
-| Integration, real PostgreSQL 16 | `pnpm test:integration` | 59 passed / 59 |
+| Integration, real PostgreSQL 16 | `pnpm test:integration` | 59 passed / 59 (64 / 64 with the sandbox tester, `9798b7b`) |
 | Contract | `pnpm test:contract` | 5 passed / 5 |
 | OpenAPI drift | `pnpm openapi:check` | up to date, 116 operations |
 | Dependency audit | `pnpm audit` | no known vulnerabilities |
 | Production build and worker bundle | `pnpm build` | succeeded |
-| Browser journeys, production build, separate worker, own database | `pnpm test:e2e` | 44 passed / 44, twice in a row (22 journeys × English desktop and Arabic 390 px emulation) |
+| Browser journeys, production build, separate worker, own database | `pnpm test:e2e` | 44 passed / 44, twice in a row (22 journeys × English desktop and Arabic 390 px emulation); 48 / 48 with the sandbox tester (`9798b7b`) |
 | Fresh database, seed twice | `pnpm db:reset-demo --yes`, `pnpm db:seed` | second seed created nothing |
 | Business smoke against the running app and worker | `pnpm smoke` | passed, 13 checks |
 | Worker killed, app stopped, both restarted | `pnpm smoke --restart-check` | passed, one debit |
 | CI on GitHub Actions (fresh checkout, PostgreSQL 16.16 service) | `.github/workflows/ci.yml` | success on `dc2fa68` (run #6) and on `c8581d9` (run #5), both jobs; for `29a013a` see the pull request checks |
 
 No test is skipped, marked expected-to-fail or excluded. Nothing was run against a real bank system.
+
+**Added after the tested revision, at the product owner's request: sandbox tester (DEC-044), `9798b7b`.** `testing@demo.alqarib.test` acts as any demo person with exactly that person's access; the audit trail records both names; refused outside sandbox mode. Gate at `9798b7b`: lint, types, 242 unit, 64 integration, 5 contract, OpenAPI 118 operations, 48 browser tests — all passed.
 
 ## S0 — Repository and executable foundations
 

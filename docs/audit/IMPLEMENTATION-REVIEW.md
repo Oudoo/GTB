@@ -79,6 +79,7 @@ Not part of the audited scope; recorded so the reviewer knows it exists (DEC-042
 | Redeployment of `65af65e` with a new demo password (the previous one had appeared in an address during the sweep, IMP-10) and a new reset token | Against the hosted demo | ready; old password refused (401), new password accepted; Corporate A agreement `DRAFT`, no payments, operating balance LYD 100,000.000; Corporate B active as seeded; worker healthy, queue empty |
 | Fixes on the hosted demo, read-only browser check | Against the hosted demo | sign-in disabled until the page is ready and the form posts; Arabic catalogue without English; own tab titles; an edited address shows "not found"; agreement review 228 readable rows, 0 stored paths |
 | Final reset after these checks, so the people receiving the link start from untouched data | Against the hosted demo | a session opened during the checks is no longer recognised (401): the data was rebuilt; containers healthy |
+| Sandbox tester (DEC-044), added at the product owner's request in `9798b7b` | `tests/integration/s2-tester.test.ts`, `tests/e2e/tester.spec.ts` T-01, T-02; full gate at `9798b7b` | lint, types, 242 unit, 64 integration, 5 contract, OpenAPI 118, 48 browser tests passed. A deviation from "no role switcher": sandbox only, the person's own access only, both names in the audit trail |
 
 Running the smoke test from a machine that reaches the internet only through a proxy needs
 `NODE_USE_ENV_PROXY=1` (Node's built-in `fetch` ignores `HTTPS_PROXY` otherwise).
